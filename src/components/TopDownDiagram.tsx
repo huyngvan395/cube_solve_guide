@@ -177,10 +177,15 @@ export const PLLDiagram: FC<PLLDiagramProps> = ({
   }
   const effectiveBottom = propBottomColor ?? contextBottomColor;
 
-  // If bottomColor === 'white': Top layer is Yellow (#facc15)
-  // If bottomColor === 'yellow': Top layer is White (#f8fafc)
+  // If bottomColor === 'white': Top layer is Yellow (#facc15), z2 swaps L(Red) and R(Orange)
+  // If bottomColor === 'yellow': Top layer is White (#f8fafc), default L(Orange) and R(Red)
   const activeFill = effectiveBottom === 'white' ? '#facc15' : '#f8fafc';
   const activeStroke = effectiveBottom === 'white' ? '#ca8a04' : '#cbd5e1';
+
+  const sideColorMap: Record<'F' | 'R' | 'B' | 'L', string> =
+    effectiveBottom === 'white'
+      ? { F: '#22c55e', B: '#3b82f6', L: '#ef4444', R: '#f97316' }
+      : { F: '#22c55e', B: '#3b82f6', L: '#f97316', R: '#ef4444' };
 
   // U face is solved top color, but corners/edges have directional arrows for permutation swaps
   const cellCenters: Record<string, [number, number]> = {
@@ -215,6 +220,16 @@ export const PLLDiagram: FC<PLLDiagramProps> = ({
             <polygon points="0 0, 6 3, 0 6" fill="#06b6d4" />
           </marker>
           <marker
+            id={`arrowhead-start-${pll.id}`}
+            markerWidth="6"
+            markerHeight="6"
+            refX="2"
+            refY="3"
+            orient="auto"
+          >
+            <polygon points="6 0, 0 3, 6 6" fill="#06b6d4" />
+          </marker>
+          <marker
             id={`arrowhead-orange-${pll.id}`}
             markerWidth="6"
             markerHeight="6"
@@ -224,10 +239,78 @@ export const PLLDiagram: FC<PLLDiagramProps> = ({
           >
             <polygon points="0 0, 6 3, 0 6" fill="#f97316" />
           </marker>
+          <marker
+            id={`arrowhead-orange-start-${pll.id}`}
+            markerWidth="6"
+            markerHeight="6"
+            refX="2"
+            refY="3"
+            orient="auto"
+          >
+            <polygon points="6 0, 0 3, 6 6" fill="#f97316" />
+          </marker>
         </defs>
 
         {/* Base Frame */}
         <rect x="20" y="20" width="80" height="80" rx="6" fill="#0f172a" stroke="#1e293b" strokeWidth="2" />
+
+        {/* 12 Outer Rim Side Stickers (B, F, L, R) synced with 3D TwistyPlayer */}
+        {pll.sideColors && (
+          <>
+            {pll.sideColors.top.map((face, idx) => (
+              <rect
+                key={`pll-top-${idx}`}
+                x={24 + idx * 26}
+                y="11"
+                width="20"
+                height="6"
+                rx="2"
+                fill={sideColorMap[face]}
+                stroke="#0f172a"
+                strokeWidth="0.8"
+              />
+            ))}
+            {pll.sideColors.bottom.map((face, idx) => (
+              <rect
+                key={`pll-bottom-${idx}`}
+                x={24 + idx * 26}
+                y="103"
+                width="20"
+                height="6"
+                rx="2"
+                fill={sideColorMap[face]}
+                stroke="#0f172a"
+                strokeWidth="0.8"
+              />
+            ))}
+            {pll.sideColors.left.map((face, idx) => (
+              <rect
+                key={`pll-left-${idx}`}
+                x="11"
+                y={24 + idx * 26}
+                width="6"
+                height="20"
+                rx="2"
+                fill={sideColorMap[face]}
+                stroke="#0f172a"
+                strokeWidth="0.8"
+              />
+            ))}
+            {pll.sideColors.right.map((face, idx) => (
+              <rect
+                key={`pll-right-${idx}`}
+                x="103"
+                y={24 + idx * 26}
+                width="6"
+                height="20"
+                rx="2"
+                fill={sideColorMap[face]}
+                stroke="#0f172a"
+                strokeWidth="0.8"
+              />
+            ))}
+          </>
+        )}
 
         {/* 3x3 All Top Color for PLL */}
         {[0, 1, 2].map((r) =>
@@ -270,9 +353,12 @@ export const PLLDiagram: FC<PLLDiagramProps> = ({
           const endX = x2 - (dx / len) * shorten;
           const endY = y2 - (dy / len) * shorten;
 
-          const isOrange = arr.color === 'orange' || idx > 1;
+          const isOrange = arr.color === 'orange';
           const strokeColor = isOrange ? '#f97316' : '#06b6d4';
-          const markerId = isOrange ? `arrowhead-orange-${pll.id}` : `arrowhead-${pll.id}`;
+          const markerEndId = isOrange ? `arrowhead-orange-${pll.id}` : `arrowhead-${pll.id}`;
+          const markerStartId = isOrange
+            ? `arrowhead-orange-start-${pll.id}`
+            : `arrowhead-start-${pll.id}`;
 
           return (
             <g key={`arrow-${idx}`}>
@@ -284,11 +370,9 @@ export const PLLDiagram: FC<PLLDiagramProps> = ({
                 stroke={strokeColor}
                 strokeWidth="2.5"
                 strokeLinecap="round"
-                markerEnd={`url(#${markerId})`}
+                markerEnd={`url(#${markerEndId})`}
+                markerStart={arr.isDoubleHeaded ? `url(#${markerStartId})` : undefined}
               />
-              {arr.isDoubleHeaded && (
-                <circle cx={startX} cy={startY} r="2.5" fill={strokeColor} />
-              )}
             </g>
           );
         })}

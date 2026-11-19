@@ -23,17 +23,19 @@ export interface F2LCase {
 }
 
 export type OLLGroup =
-  | 'Cross'
   | 'Dot'
-  | 'T-Shape'
   | 'Square'
+  | 'Lightning'
+  | 'Fish'
+  | 'Knight'
+  | 'OCLL'
+  | 'Awkward'
+  | 'P-Shape'
+  | 'T-Shape'
   | 'C-Shape'
   | 'W-Shape'
   | 'L-Shape'
-  | 'P-Shape'
-  | 'Fish'
-  | 'Knight'
-  | 'Lightning';
+  | 'Line';
 
 export interface OLLCase {
   id: number; // 1 to 57
@@ -72,6 +74,13 @@ export interface PLLCase {
     isDoubleHeaded?: boolean;
     color?: string;
   }>;
+  // 12 side stickers on outer rim (B, F, L, R), expressed as solved face letter ('F'|'R'|'B'|'L')
+  sideColors?: {
+    top: ('F' | 'R' | 'B' | 'L')[]; // Back face: [ULB, UB, UBR]
+    bottom: ('F' | 'R' | 'B' | 'L')[]; // Front face: [UFL, UF, URF]
+    left: ('F' | 'R' | 'B' | 'L')[]; // Left face: [ULB, UL, UFL]
+    right: ('F' | 'R' | 'B' | 'L')[]; // Right face: [UBR, UR, URF]
+  };
 }
 
 export interface SplitTimes {

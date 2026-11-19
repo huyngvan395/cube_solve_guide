@@ -16,6 +16,7 @@ import {
   Eye,
   EyeOff,
   Layers,
+  FastForward,
 } from 'lucide-react';
 import { OLLDiagram, PLLDiagram } from '../TopDownDiagram';
 import Rubik3DViewer, { type Rubik3DViewerHandle } from '../Rubik3DViewer';
@@ -29,25 +30,32 @@ import { useCubeSettings } from '../../context/CubeSettingsContext';
 
 const OLL_GROUPS = [
   'Tất cả (57)',
-  'Cross',
   'Dot',
-  'T-Shape',
   'Square',
+  'Lightning',
+  'Fish',
+  'Knight',
+  'OCLL',
+  'Awkward',
+  'P-Shape',
+  'T-Shape',
   'C-Shape',
   'W-Shape',
   'L-Shape',
-  'P-Shape',
-  'Fish',
-  'Knight',
-  'Lightning',
+  'Line',
 ] as const;
 
 const PLL_GROUPS = ['Tất cả (21)', 'EPLL', 'Adjacent Swap', 'Diagonal Swap', 'G-Perms'] as const;
+
+const PLAYBACK_SPEEDS = [0.5, 0.75, 1.0, 1.5, 2.0] as const;
 
 export const OLLPLLTrainer: FC = () => {
   const { bottomColor, getSetupWithBottomColor } = useCubeSettings();
   // Navigation: 'oll' | 'pll' | 'quiz'
   const [subTab, setSubTab] = useState<'oll' | 'pll' | 'quiz'>('oll');
+
+  // Shared 3D Playback Speed (preserved across Replay, Reset, AUF, and switching OLL/PLL cases)
+  const [playbackSpeed, setPlaybackSpeed] = useState<number>(1.0);
 
   // OLL tab state
   const [ollGroup, setOLLGroup] = useState<string>('Tất cả (57)');
@@ -487,7 +495,7 @@ export const OLLPLLTrainer: FC = () => {
               </div>
 
               {/* 3D Rubik Viewport: Scrambled Setup vs Solve Animation */}
-              <div className="min-h-[280px] bg-slate-950/40 rounded-xl border border-slate-800 flex items-center justify-center relative">
+              <div className="min-h-[280px] bg-slate-950/40 rounded-xl border border-slate-800 flex items-center justify-center relative overflow-hidden">
                 <Rubik3DViewer
                   ref={ollViewerRef}
                   key={`oll-${selectedOLL.id}-${ollAuf}-${bottomColor}`}
@@ -495,12 +503,16 @@ export const OLLPLLTrainer: FC = () => {
                   playMode="jumpToStart"
                   experimentalSetupAlg={getSetupWithBottomColor(activeOLLSetup)}
                   experimentalStickering={bottomColor === 'white' ? 'full' : 'OLL'}
+                  tempoScale={playbackSpeed}
                   cameraLatitude={40}
                   cameraLongitude={45}
                   className="w-full h-[280px]"
                 />
+              </div>
 
-                <div className="absolute bottom-3 left-3 flex items-center gap-1.5 flex-wrap">
+              {/* OLL 3D Playback & Speed Toolbar */}
+              <div className="mt-3 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   {isSolvingOLL3D ? (
                     <button
                       onClick={handlePauseOLL3D}
@@ -550,6 +562,27 @@ export const OLLPLLTrainer: FC = () => {
                   >
                     Reset thế
                   </button>
+                </div>
+
+                {/* Speed Selector */}
+                <div className="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1 rounded-xl border border-slate-800 text-xs">
+                  <FastForward size={13} className="text-yellow-400 shrink-0" />
+                  <span className="text-slate-400 font-medium hidden sm:inline">Tốc độ:</span>
+                  <div className="flex items-center gap-1">
+                    {PLAYBACK_SPEEDS.map((spd) => (
+                      <button
+                        key={spd}
+                        onClick={() => setPlaybackSpeed(spd)}
+                        className={`px-2 py-0.5 rounded-md font-mono font-bold transition-all ${
+                          playbackSpeed === spd
+                            ? 'bg-yellow-400 text-black shadow'
+                            : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                        }`}
+                      >
+                        {spd}x
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -839,7 +872,7 @@ export const OLLPLLTrainer: FC = () => {
               </div>
 
               {/* 3D Rubik Viewport: Scrambled Setup vs Solve Animation */}
-              <div className="min-h-[280px] bg-slate-950/40 rounded-xl border border-slate-800 flex items-center justify-center relative">
+              <div className="min-h-[280px] bg-slate-950/40 rounded-xl border border-slate-800 flex items-center justify-center relative overflow-hidden">
                 <Rubik3DViewer
                   ref={pllViewerRef}
                   key={`pll-${selectedPLL.id}-${pllAuf}-${bottomColor}`}
@@ -847,12 +880,16 @@ export const OLLPLLTrainer: FC = () => {
                   playMode="jumpToStart"
                   experimentalSetupAlg={getSetupWithBottomColor(activePLLSetup)}
                   experimentalStickering="full"
+                  tempoScale={playbackSpeed}
                   cameraLatitude={30}
                   cameraLongitude={45}
                   className="w-full h-[280px]"
                 />
+              </div>
 
-                <div className="absolute bottom-3 left-3 flex items-center gap-1.5 flex-wrap">
+              {/* PLL 3D Playback & Speed Toolbar */}
+              <div className="mt-3 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   {isSolvingPLL3D ? (
                     <button
                       onClick={handlePausePLL3D}
@@ -902,6 +939,27 @@ export const OLLPLLTrainer: FC = () => {
                   >
                     Reset thế
                   </button>
+                </div>
+
+                {/* Speed Selector */}
+                <div className="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1 rounded-xl border border-slate-800 text-xs">
+                  <FastForward size={13} className="text-cyan-400 shrink-0" />
+                  <span className="text-slate-400 font-medium hidden sm:inline">Tốc độ:</span>
+                  <div className="flex items-center gap-1">
+                    {PLAYBACK_SPEEDS.map((spd) => (
+                      <button
+                        key={spd}
+                        onClick={() => setPlaybackSpeed(spd)}
+                        className={`px-2 py-0.5 rounded-md font-mono font-bold transition-all ${
+                          playbackSpeed === spd
+                            ? 'bg-cyan-500 text-black shadow'
+                            : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                        }`}
+                      >
+                        {spd}x
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
