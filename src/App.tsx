@@ -11,19 +11,23 @@ import {
   Trophy,
   HelpCircle,
   BookOpen,
+  Boxes,
+  Gamepad2,
 } from 'lucide-react';
 import { CrossTrainer } from './components/modules/CrossTrainer';
 import { F2LTrainer } from './components/modules/F2LTrainer';
 import { OLLPLLTrainer } from './components/modules/OLLPLLTrainer';
 import { SplitTimer } from './components/modules/SplitTimer';
+import { MultiRubikHub } from './components/modules/MultiRubikHub';
 import { NotationGuideModal } from './components/NotationGuideModal';
 import { getStoredSolves, computeStats } from './utils/storage';
 import { CubeSettingsProvider, useCubeSettings } from './context/CubeSettingsContext';
 
-type TabId = 'cross' | 'f2l' | 'ollpll' | 'timer';
+type TabId = 'f2l' | 'cross' | 'ollpll' | 'timer' | 'rubik_catalog' | 'rubik_lab';
 
 interface NavItem {
   id: TabId;
+  section: 'cfop' | 'multi';
   title: string;
   subtitle: string;
   target: string;
@@ -34,7 +38,28 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   {
+    id: 'rubik_catalog',
+    section: 'multi',
+    title: 'Các Loại Rubik (Tới 5x5)',
+    subtitle: '2x2–5x5, WCA & Biến thể',
+    target: '13 Loại',
+    icon: Boxes,
+    badge: '13 Khối',
+    badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+  },
+  {
+    id: 'rubik_lab',
+    section: 'multi',
+    title: 'Mô Phỏng & Luyện Đa Khối',
+    subtitle: 'Case hình 3D • Tự xoay • Timer',
+    target: '3D / 2D',
+    icon: Gamepad2,
+    badge: 'New Lab',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+  },
+  {
     id: 'cross',
+    section: 'cfop',
     title: 'Cross & Blind Cross',
     subtitle: 'Mục tiêu: < 2.0s (12%)',
     target: '< 2.0s',
@@ -44,8 +69,9 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'f2l',
+    section: 'cfop',
     title: 'F2L Thực Chiến & Lookahead',
-    subtitle: 'Mục tiêu: < 7.5s (50%)',
+    subtitle: 'Có hình 3D từng trường hợp',
     target: '< 7.5s',
     icon: Layers,
     badge: '41 Cases',
@@ -53,6 +79,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'ollpll',
+    section: 'cfop',
     title: 'OLL / 2-Sided PLL Quiz',
     subtitle: 'Mục tiêu: < 5.7s (38%)',
     target: '1-Look',
@@ -62,7 +89,8 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'timer',
-    title: 'Smart Split Timer',
+    section: 'cfop',
+    title: 'Smart Split Timer (3x3)',
     subtitle: 'Chẩn đoán điểm nghẽn',
     target: 'Sub-15',
     icon: Timer,
@@ -73,7 +101,7 @@ const NAV_ITEMS: NavItem[] = [
 
 const AppContent: FC = () => {
   const { bottomColor, setBottomColor } = useCubeSettings();
-  const [activeTab, setActiveTab] = useState<TabId>('cross');
+  const [activeTab, setActiveTab] = useState<TabId>('f2l');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
   const [showNotationModal, setShowNotationModal] = useState<boolean>(false);
@@ -207,54 +235,65 @@ const AppContent: FC = () => {
           </div>
 
           {/* Navigation Links */}
-          <nav className="p-3 space-y-1.5 flex-1 overflow-y-auto">
-            <span className="px-3 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-2">
-              4 Module Luyện Tập Thực Chiến
-            </span>
+          <nav className="p-3 space-y-3 flex-1 overflow-y-auto">
+            {[
+              { key: 'multi' as const, heading: 'Đa Khối Rubik (2x2–5x5 & Biến Thể)' },
+              { key: 'cfop' as const, heading: '4 Module 3x3 Sub-15 CFOP' },
+            ].map((group) => (
+              <div key={group.key} className="space-y-1.5">
+                <span className="px-3 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">
+                  {group.heading}
+                </span>
 
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
+                {NAV_ITEMS.filter((i) => i.section === group.key).map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.id;
 
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between p-3 rounded-xl text-left transition-all group ${
-                    isActive
-                      ? 'bg-cyan-500/15 border border-cyan-500/30 text-white shadow-lg shadow-cyan-950/40'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 border border-transparent'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`p-2 rounded-lg transition-colors ${
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setActiveTab(item.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all group ${
                         isActive
-                          ? 'bg-cyan-500 text-black shadow-md shadow-cyan-500/30'
-                          : 'bg-slate-900 text-slate-400 group-hover:text-white group-hover:bg-slate-800'
+                          ? 'bg-cyan-500/15 border border-cyan-500/30 text-white shadow-lg shadow-cyan-950/40'
+                          : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 border border-transparent'
                       }`}
                     >
-                      <Icon size={18} />
-                    </div>
-                    <div>
-                      <div className="font-semibold text-sm leading-tight text-white flex items-center gap-1.5">
-                        {item.title}
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className={`p-2 rounded-lg transition-colors shrink-0 ${
+                            isActive
+                              ? 'bg-cyan-500 text-black shadow-md shadow-cyan-500/30'
+                              : 'bg-slate-900 text-slate-400 group-hover:text-white group-hover:bg-slate-800'
+                          }`}
+                        >
+                          <Icon size={17} />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-semibold text-xs sm:text-sm leading-tight text-white truncate">
+                            {item.title}
+                          </div>
+                          <div className="text-[11px] text-slate-400 mt-0.5 truncate">
+                            {item.subtitle}
+                          </div>
+                        </div>
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">{item.subtitle}</div>
-                    </div>
-                  </div>
 
-                  {item.badge && (
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${item.badgeColor}`}>
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+                      {item.badge && (
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 ml-1 ${item.badgeColor}`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
 
           {/* Sidebar Footer: Quick Stats & Guide */}
@@ -336,6 +375,20 @@ const AppContent: FC = () => {
             </div>
           </div>
 
+          {activeTab === 'rubik_catalog' && (
+            <MultiRubikHub
+              key="rubik-catalog"
+              initialMode="catalog"
+              onJumpTo3x3Module={(tab) => setActiveTab(tab)}
+            />
+          )}
+          {activeTab === 'rubik_lab' && (
+            <MultiRubikHub
+              key="rubik-lab"
+              initialMode="cases"
+              onJumpTo3x3Module={(tab) => setActiveTab(tab)}
+            />
+          )}
           {activeTab === 'cross' && <CrossTrainer />}
           {activeTab === 'f2l' && <F2LTrainer />}
           {activeTab === 'ollpll' && <OLLPLLTrainer />}

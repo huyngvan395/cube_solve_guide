@@ -15,8 +15,12 @@ import {
   CheckCheck,
   Shuffle,
   Layers,
+  LayoutGrid,
+  List,
+  Search,
 } from 'lucide-react';
 import Rubik3DViewer, { type Rubik3DViewerHandle } from '../Rubik3DViewer';
+import F2LCaseDiagram from '../F2LCaseDiagram';
 import { F2L_CASES } from '../../data/f2l';
 import type { F2LCase, SlotPosition, LearningState } from '../../types/cfop';
 import { transformAlgForSlot } from '../../utils/algTransform';
@@ -47,6 +51,10 @@ export const F2LTrainer: FC = () => {
   const [caseAuf, setCaseAuf] = useState<AUFOption>('');
   const [copiedSetup, setCopiedSetup] = useState<boolean>(false);
   const [isSolving3D, setIsSolving3D] = useState<boolean>(false);
+  const [caseViewMode, setCaseViewMode] = useState<'list' | 'grid'>('list');
+  const [cornerStickerFilter, setCornerStickerFilter] = useState<
+    'all' | 'up' | 'front' | 'right' | 'bottom'
+  >('all');
 
   // ---------------------------------------------------------------------------
   // Custom Case Drill & Anti-Pause Mode States
@@ -67,10 +75,17 @@ export const F2LTrainer: FC = () => {
   const drillStartRef = useRef<number>(0);
   const antiPauseTimeoutRef = useRef<number | null>(null);
 
-  // Filtered cases
+  // Filtered cases (by F2L group + quick visual corner orientation matcher)
   const filteredCases = F2L_CASES.filter((c) => {
-    if (selectedGroup === 'Tất cả (41 Cases)') return true;
-    return c.group === selectedGroup;
+    const groupOk = selectedGroup === 'Tất cả (41 Cases)' || c.group === selectedGroup;
+    if (!groupOk) return false;
+    if (cornerStickerFilter === 'all') return true;
+    const hint = c.recognitionHint || '';
+    if (cornerStickerFilter === 'up') return hint.includes('Đáy hướng LÊN');
+    if (cornerStickerFilter === 'front') return hint.includes('Đáy hướng F');
+    if (cornerStickerFilter === 'right') return hint.includes('Đáy hướng R');
+    if (cornerStickerFilter === 'bottom') return hint.includes('Góc ĐÃ ĐÚNG') || hint.includes('Góc ĐÚNG');
+    return true;
   });
 
   // Calculate transformed solve algorithm for current slot
@@ -562,13 +577,23 @@ export const F2LTrainer: FC = () => {
 
           {/* Formulas & Speedcubing Insights */}
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div>
-                <span className="text-xs text-emerald-400 font-semibold">{selectedCase.group}</span>
-                <h3 className="text-lg font-bold text-white">{selectedCase.name}</h3>
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3 gap-3">
+              <div className="flex items-center gap-3">
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-1 shrink-0">
+                  <F2LCaseDiagram alg={currentAlg} slot={targetSlot} size={58} />
+                </div>
+                <div>
+                  <span className="text-xs text-emerald-400 font-semibold">{selectedCase.group}</span>
+                  <h3 className="text-lg font-bold text-white">{selectedCase.name}</h3>
+                  {selectedCase.recognitionHint && (
+                    <span className="text-xs text-slate-400 block mt-0.5">
+                      👁️ Dấu hiệu: {selectedCase.recognitionHint}
+                    </span>
+                  )}
+                </div>
               </div>
-              <span className="text-xs font-mono px-2 py-1 bg-slate-800 rounded text-slate-300">
-                Slot đang xem: {targetSlot}
+              <span className="text-xs font-mono px-2 py-1 bg-slate-800 rounded text-slate-300 shrink-0">
+                Slot: {targetSlot}
               </span>
             </div>
 
@@ -660,82 +685,213 @@ export const F2LTrainer: FC = () => {
                 </button>
               ))}
             </div>
-          </div>
 
-          {/* Cases List */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl max-h-[580px] overflow-y-auto space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-400 pb-2 border-b border-slate-800 font-medium">
-              <span>Danh sách ({filteredCases.length} trường hợp)</span>
-              {drillMode && (
-                <span className="text-emerald-400 font-bold">
-                  Đã chọn {selectedDrillCases.length} / 41 cases
-                </span>
-              )}
-            </div>
-
-            {filteredCases.map((f2l) => {
-              const status = learningMap[`f2l-${f2l.id}`] || 'unlearned';
-              const isSelected = selectedCase.id === f2l.id;
-              const isCheckedForDrill = selectedDrillCases.includes(f2l.id);
-
-              return (
-                <div
-                  key={f2l.id}
-                  onClick={() => {
-                    setSelectedCase(f2l);
-                    setIsSolving3D(false);
-                  }}
-                  className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                    isSelected
-                      ? 'bg-emerald-950/40 border-emerald-500/80 shadow-md'
-                      : 'bg-slate-950/60 border-slate-800/70 hover:border-slate-700'
-                  }`}
-                >
-                  <div className="flex items-center gap-3 overflow-hidden">
-                    {/* Drill mode checkbox */}
-                    {drillMode && (
-                      <input
-                        type="checkbox"
-                        checked={isCheckedForDrill}
-                        onChange={(e) => {
-                          e.stopPropagation();
-                          if (isCheckedForDrill) {
-                            setSelectedDrillCases(selectedDrillCases.filter((id) => id !== f2l.id));
-                          } else {
-                            setSelectedDrillCases([...selectedDrillCases, f2l.id]);
-                          }
-                        }}
-                        className="w-4 h-4 accent-emerald-500 rounded cursor-pointer"
-                      />
-                    )}
-
-                    <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-xs text-white shrink-0">
-                      #{f2l.id}
-                    </div>
-
-                    <div className="truncate">
-                      <div className="text-xs font-bold text-white truncate">{f2l.name}</div>
-                      <div className="text-[11px] font-mono text-emerald-400 truncate mt-0.5">
-                        {f2l.alg}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Status Indicator */}
-                  <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                      status === 'mastered'
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                        : status === 'learning'
-                        ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                        : 'bg-slate-800 text-slate-500'
+            {/* Quick Visual Recognition Filter: Match physical cube in hand! */}
+            <div className="mt-3 pt-3 border-t border-slate-800/80">
+              <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5 mb-1.5">
+                <Search size={12} className="text-emerald-400" /> Tìm nhanh theo hướng màu đáy ({bottomColor === 'white' ? 'Trắng' : 'Vàng'}) của viên Góc:
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: 'all', label: 'Tất cả hướng' },
+                  { id: 'front', label: 'Hướng Trước (F)' },
+                  { id: 'right', label: 'Hướng Phải (R)' },
+                  { id: 'up', label: 'Hướng Lên (U)' },
+                  { id: 'bottom', label: 'Đã khớp Đáy (D)' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    onClick={() => setCornerStickerFilter(opt.id as typeof cornerStickerFilter)}
+                    className={`px-2 py-1 text-[11px] rounded-lg font-semibold transition-all border ${
+                      cornerStickerFilter === opt.id
+                        ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50'
+                        : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
                     }`}
                   >
-                    {status === 'mastered' ? 'Mastered' : status === 'learning' ? 'Learning' : 'New'}
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Cases List with Live Isometric 3D Visual Previews */}
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl max-h-[640px] overflow-y-auto space-y-2.5">
+            <div className="flex items-center justify-between text-xs text-slate-400 pb-2.5 border-b border-slate-800 font-medium gap-2">
+              <span>Danh sách ({filteredCases.length} trường hợp — Nhìn hình đối chiếu ngay)</span>
+              <div className="flex items-center gap-2 shrink-0">
+                {drillMode && (
+                  <span className="text-emerald-400 font-bold">
+                    {selectedDrillCases.length}/41
                   </span>
+                )}
+                <div className="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+                  <button
+                    onClick={() => setCaseViewMode('list')}
+                    className={`p-1 rounded-md transition-all ${
+                      caseViewMode === 'list'
+                        ? 'bg-emerald-500 text-black'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                    title="Xem danh sách kèm hình 3D & dấu hiệu"
+                  >
+                    <List size={13} />
+                  </button>
+                  <button
+                    onClick={() => setCaseViewMode('grid')}
+                    className={`p-1 rounded-md transition-all ${
+                      caseViewMode === 'grid'
+                        ? 'bg-emerald-500 text-black'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                    title="Xem lưới hình khối lớn để quét nhanh"
+                  >
+                    <LayoutGrid size={13} />
+                  </button>
                 </div>
-              );
-            })}
+              </div>
+            </div>
+
+            {caseViewMode === 'list' ? (
+              <div className="space-y-2">
+                {filteredCases.map((f2l) => {
+                  const status = learningMap[`f2l-${f2l.id}`] || 'unlearned';
+                  const isSelected = selectedCase.id === f2l.id;
+                  const isCheckedForDrill = selectedDrillCases.includes(f2l.id);
+                  const slotAlg = transformAlgForSlot(f2l.alg, targetSlot);
+
+                  return (
+                    <div
+                      key={f2l.id}
+                      onClick={() => {
+                        setSelectedCase(f2l);
+                        setIsSolving3D(false);
+                      }}
+                      className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2.5 ${
+                        isSelected
+                          ? 'bg-emerald-950/40 border-emerald-500/80 shadow-md'
+                          : 'bg-slate-950/60 border-slate-800/70 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 overflow-hidden">
+                        {/* Drill mode checkbox */}
+                        {drillMode && (
+                          <input
+                            type="checkbox"
+                            checked={isCheckedForDrill}
+                            onChange={(e) => {
+                              e.stopPropagation();
+                              if (isCheckedForDrill) {
+                                setSelectedDrillCases(selectedDrillCases.filter((id) => id !== f2l.id));
+                              } else {
+                                setSelectedDrillCases([...selectedDrillCases, f2l.id]);
+                              }
+                            }}
+                            className="w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0"
+                          />
+                        )}
+
+                        {/* Live Isometric 3D Case Diagram Preview! */}
+                        <div className="relative w-16 h-16 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-center shrink-0">
+                          <F2LCaseDiagram alg={slotAlg} slot={targetSlot} size={60} />
+                          <span className="absolute -top-1.5 -left-1.5 px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[10px] font-extrabold text-white leading-none shadow">
+                            #{f2l.id}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-white truncate">{f2l.name}</div>
+                          {f2l.recognitionHint && (
+                            <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                              {f2l.recognitionHint}
+                            </div>
+                          )}
+                          <div className="text-[11px] font-mono text-emerald-400 truncate mt-0.5">
+                            {slotAlg}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Status Indicator */}
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                          status === 'mastered'
+                            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                            : status === 'learning'
+                            ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                            : 'bg-slate-800 text-slate-500'
+                        }`}
+                      >
+                        {status === 'mastered' ? 'Mastered' : status === 'learning' ? 'Learning' : 'New'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {filteredCases.map((f2l) => {
+                  const status = learningMap[`f2l-${f2l.id}`] || 'unlearned';
+                  const isSelected = selectedCase.id === f2l.id;
+                  const isCheckedForDrill = selectedDrillCases.includes(f2l.id);
+                  const slotAlg = transformAlgForSlot(f2l.alg, targetSlot);
+
+                  return (
+                    <div
+                      key={f2l.id}
+                      onClick={() => {
+                        setSelectedCase(f2l);
+                        setIsSolving3D(false);
+                      }}
+                      className={`p-2.5 rounded-xl border transition-all cursor-pointer flex flex-col items-center text-center ${
+                        isSelected
+                          ? 'bg-emerald-950/40 border-emerald-400 shadow-md scale-[1.02]'
+                          : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="w-full flex items-center justify-between text-[11px] mb-0.5">
+                        <div className="flex items-center gap-1">
+                          {drillMode && (
+                            <input
+                              type="checkbox"
+                              checked={isCheckedForDrill}
+                              onChange={(e) => {
+                                e.stopPropagation();
+                                if (isCheckedForDrill) {
+                                  setSelectedDrillCases(selectedDrillCases.filter((id) => id !== f2l.id));
+                                } else {
+                                  setSelectedDrillCases([...selectedDrillCases, f2l.id]);
+                                }
+                              }}
+                              className="w-3.5 h-3.5 accent-emerald-500 rounded cursor-pointer"
+                            />
+                          )}
+                          <span className="font-bold text-white">#{f2l.id}</span>
+                        </div>
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            status === 'mastered'
+                              ? 'bg-emerald-400'
+                              : status === 'learning'
+                              ? 'bg-amber-400'
+                              : 'bg-slate-600'
+                          }`}
+                        />
+                      </div>
+
+                      <F2LCaseDiagram alg={slotAlg} slot={targetSlot} size={76} />
+
+                      <div className="text-[11px] font-bold text-slate-200 line-clamp-1 w-full mt-0.5">
+                        {f2l.name.replace(/^F2L \d+ - /, '')}
+                      </div>
+                      <div className="text-[10px] font-mono text-emerald-400 truncate w-full mt-0.5">
+                        {slotAlg}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </div>

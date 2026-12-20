@@ -1,8 +1,27 @@
 import { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
-import { TwistyPlayer } from 'cubing/twisty';
+import { TwistyPlayer, type PuzzleID, type VisualizationFormat } from 'cubing/twisty';
 import { ErrorBoundary } from './ErrorBoundary';
 
+export type SupportedPuzzleId =
+  | '2x2x2'
+  | '3x3x3'
+  | '4x4x4'
+  | '5x5x5'
+  | 'pyraminx'
+  | 'megaminx'
+  | 'skewb'
+  | 'square1'
+  | 'clock'
+  | 'fto'
+  | 'kilominx'
+  | 'redi_cube'
+  | 'master_tetraminx';
+
 export interface Rubik3DViewerProps {
+  puzzle?: SupportedPuzzleId;
+  visualization?: VisualizationFormat | 'auto';
+  experimentalDragInput?: 'auto' | 'none';
+  experimentalMovePressInput?: 'auto' | 'none' | 'basic';
   alg?: string;
   experimentalSetupAlg?: string;
   controlPanel?: 'none' | 'bottom-row' | 'auto';
@@ -11,7 +30,7 @@ export interface Rubik3DViewerProps {
   tempoScale?: number;
   experimentalStickering?: 'full' | 'Cross' | 'F2L' | 'OLL' | 'PLL' | 'dim';
   className?: string;
-  hintFacelets?: 'none' | 'floating';
+  hintFacelets?: 'none' | 'floating' | 'auto';
   backView?: 'none' | 'top-right' | 'side-by-side';
   blindMode?: boolean; // dims/blurs cube for blind practice
   playMode?: 'jumpToEnd' | 'play' | 'jumpToStart'; // Control playhead behavior
@@ -20,6 +39,7 @@ export interface Rubik3DViewerProps {
 
 export interface Rubik3DViewerHandle {
   addMove: (move: string) => void;
+  resetMoves: () => void;
   play: () => void;
   pause: () => void;
   togglePlay: () => void;
@@ -37,6 +57,10 @@ export interface Rubik3DViewerHandle {
 const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
   (
     {
+      puzzle = '3x3x3',
+      visualization = 'auto',
+      experimentalDragInput = 'auto',
+      experimentalMovePressInput = 'auto',
       alg = '',
       experimentalSetupAlg = '',
       controlPanel = 'none',
@@ -58,6 +82,10 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
 
     // Keep track of previous props internally — NEVER read getters from player!
     const prevPropsRef = useRef({
+      puzzle,
+      visualization,
+      experimentalDragInput,
+      experimentalMovePressInput,
       alg,
       experimentalSetupAlg,
       tempoScale,
@@ -77,13 +105,16 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
 
       try {
         const player = new TwistyPlayer({
-          puzzle: '3x3x3',
+          puzzle: puzzle as PuzzleID,
+          visualization,
+          experimentalDragInput,
+          experimentalMovePressInput,
           alg,
           experimentalSetupAlg,
           experimentalSetupAnchor: 'start',
           controlPanel,
           tempoScale,
-          experimentalStickering,
+          experimentalStickering: puzzle === '3x3x3' ? experimentalStickering : 'full',
           background: 'none',
           hintFacelets,
           backView,
@@ -131,6 +162,39 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
       if (!player) return;
 
       const prev = prevPropsRef.current;
+
+      // 0. Puzzle or Visualization update
+      if (prev.puzzle !== puzzle) {
+        try {
+          player.puzzle = puzzle as PuzzleID;
+        } catch (err) {
+          console.warn('Failed to set player.puzzle', err);
+        }
+      }
+
+      if (prev.visualization !== visualization) {
+        try {
+          player.visualization = visualization;
+        } catch (err) {
+          console.warn('Failed to set player.visualization', err);
+        }
+      }
+
+      if (prev.experimentalDragInput !== experimentalDragInput) {
+        try {
+          player.experimentalDragInput = experimentalDragInput;
+        } catch (err) {
+          console.warn('Failed to set player.experimentalDragInput', err);
+        }
+      }
+
+      if (prev.experimentalMovePressInput !== experimentalMovePressInput) {
+        try {
+          player.experimentalMovePressInput = experimentalMovePressInput;
+        } catch (err) {
+          console.warn('Failed to set player.experimentalMovePressInput', err);
+        }
+      }
 
       // 1. Setup Alg update
       if (prev.experimentalSetupAlg !== experimentalSetupAlg) {
@@ -183,9 +247,9 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
       }
 
       // 4. Stickering update
-      if (prev.experimentalStickering !== experimentalStickering) {
+      if (prev.experimentalStickering !== experimentalStickering || prev.puzzle !== puzzle) {
         try {
-          player.experimentalStickering = experimentalStickering;
+          player.experimentalStickering = puzzle === '3x3x3' ? experimentalStickering : 'full';
         } catch (err) {
           console.warn('Failed to set player.experimentalStickering', err);
         }
@@ -219,6 +283,10 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
 
       // Update internal tracker
       prevPropsRef.current = {
+        puzzle,
+        visualization,
+        experimentalDragInput,
+        experimentalMovePressInput,
         alg,
         experimentalSetupAlg,
         tempoScale,
@@ -229,6 +297,10 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
         playMode,
       };
     }, [
+      puzzle,
+      visualization,
+      experimentalDragInput,
+      experimentalMovePressInput,
       alg,
       experimentalSetupAlg,
       tempoScale,
@@ -253,6 +325,16 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
             }
           }
         },
+        resetMoves: () => {
+          if (playerRef.current) {
+            try {
+              playerRef.current.alg = '';
+              playerRef.current.jumpToStart();
+            } catch (err) {
+              console.warn('resetMoves failed:', err);
+            }
+          }
+        },
         play: () => {
           try {
             playerRef.current?.play();
@@ -269,7 +351,10 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
         },
         togglePlay: () => {
           try {
-            const p = playerRef.current as any;
+            const p = playerRef.current as unknown as {
+              togglePlay?: () => void;
+              play?: () => void;
+            } | null;
             if (typeof p?.togglePlay === 'function') {
               p.togglePlay();
             } else {
@@ -281,7 +366,14 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
         },
         stepForward: () => {
           try {
-            const p = playerRef.current as any;
+            const p = playerRef.current as unknown as {
+              controller?: {
+                animationController?: {
+                  play?: (opts: { direction: number; untilBoundary: string }) => void;
+                };
+              };
+              play?: () => void;
+            } | null;
             if (p?.controller?.animationController?.play) {
               p.controller.animationController.play({
                 direction: 1,
@@ -296,7 +388,14 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
         },
         stepBackward: () => {
           try {
-            const p = playerRef.current as any;
+            const p = playerRef.current as unknown as {
+              controller?: {
+                animationController?: {
+                  play?: (opts: { direction: number; untilBoundary: string }) => void;
+                };
+              };
+              jumpToStart?: () => void;
+            } | null;
             if (p?.controller?.animationController?.play) {
               p.controller.animationController.play({
                 direction: -1,
@@ -333,7 +432,9 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
         },
         setTimestamp: (ts: number | 'start' | 'end') => {
           try {
-            const p = playerRef.current as any;
+            const p = playerRef.current as unknown as {
+              timestamp: number | 'start' | 'end';
+            } | null;
             if (p) {
               p.timestamp = ts;
             }
@@ -396,7 +497,7 @@ Rubik3DViewerInner.displayName = 'Rubik3DViewerInner';
 
 export const Rubik3DViewer = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>((props, ref) => {
   return (
-    <ErrorBoundary fallbackTitle="Không thể tải mô hình 3D Rubik">
+    <ErrorBoundary fallbackTitle="Không thể tải mô hình Rubik">
       <Rubik3DViewerInner {...props} ref={ref} />
     </ErrorBoundary>
   );

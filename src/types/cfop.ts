@@ -14,10 +14,11 @@ export interface F2LCase {
     | 'Corner in Slot'
     | 'Edge in Slot'
     | 'Both in Slot';
-  alg: string; // Standard FR
+  alg: string; // Standard FR-anchored solve
   rotationlessAlg?: string;
   backSlotAlg?: string;
   setupAlg?: string;
+  recognitionHint?: string; // Quick visual cue so user knows immediately if it matches their cube
   triggerNotes: string;
   sub15Tip: string;
 }

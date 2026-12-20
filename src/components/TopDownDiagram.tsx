@@ -15,12 +15,7 @@ export const OLLDiagram: FC<OLLDiagramProps> = ({
   className = '',
   bottomColor: propBottomColor,
 }) => {
-  let contextBottomColor: BottomColor = 'white';
-  try {
-    contextBottomColor = useCubeSettings().bottomColor;
-  } catch {
-    // Fallback if rendered outside provider
-  }
+  const { bottomColor: contextBottomColor } = useCubeSettings();
   const effectiveBottom = propBottomColor ?? contextBottomColor;
 
   // If bottomColor === 'white': Top layer is Yellow (#facc15)
@@ -169,12 +164,7 @@ export const PLLDiagram: FC<PLLDiagramProps> = ({
   className = '',
   bottomColor: propBottomColor,
 }) => {
-  let contextBottomColor: BottomColor = 'white';
-  try {
-    contextBottomColor = useCubeSettings().bottomColor;
-  } catch {
-    // Fallback if rendered outside provider
-  }
+  const { bottomColor: contextBottomColor } = useCubeSettings();
   const effectiveBottom = propBottomColor ?? contextBottomColor;
 
   // If bottomColor === 'white': Top layer is Yellow (#facc15), z2 swaps L(Red) and R(Orange)
