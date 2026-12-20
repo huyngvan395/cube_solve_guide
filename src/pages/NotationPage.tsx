@@ -22,13 +22,13 @@ const SPECIAL_PUZZLE_NOTATIONS = [
     ],
   },
   {
-    puzzle: 'Pyraminx & Master Tetraminx',
+    puzzle: 'Pyraminx & Master Pyraminx (4 Tầng)',
     color: 'border-emerald-500/30 bg-emerald-950/20',
     titleColor: 'text-emerald-300',
     items: [
-      { sym: 'R, L, U, B', desc: 'Xoay 120° cụm 2 tầng tính từ đỉnh Phải / Trái / Trên / Sau.' },
-      { sym: "r, l, u, b (chữ thường)", desc: 'Chỉ xoay phần chóp đỉnh nhỏ (Tip) 120° độc lập.' },
-      { sym: '2R, 2L, 2U', desc: 'Trên Master Tetraminx (4 tầng): xoay sâu 2 tầng giống Wide Move.' },
+      { sym: 'R, L, U, B', desc: 'Xoay 120° tầng đỉnh ngoài Phải / Trái / Trên / Sau.' },
+      { sym: 'r, l, u, b (chữ thường)', desc: 'Pyraminx: chỉ xoay phần chóp đỉnh nhỏ (Tip) 120° độc lập.' },
+      { sym: '2R / Rw, 2L / Lw, 2U / Uw', desc: 'Master Pyraminx: xoay sâu 2 tầng cùng lúc để ghép tâm và cặp cạnh Wing.' },
     ],
   },
   {
@@ -42,13 +42,31 @@ const SPECIAL_PUZZLE_NOTATIONS = [
     ],
   },
   {
+    puzzle: 'Skewb & Redi Cube (Trục Góc 120°)',
+    color: 'border-sky-500/30 bg-sky-950/20',
+    titleColor: 'text-sky-300',
+    items: [
+      { sym: "R, L, U, B (hoặc r, l, b)", desc: 'Skewb: xoay nửa khối qua trục góc 120° (Sledge: R\' L R L\', Hedge: L R\' L\' R).' },
+      { sym: 'F, D, UR, UL', desc: 'Redi Cube & Skewb mở rộng: xoay 120° quanh các đỉnh góc Trước, Sau-Phải, Sau-Trái.' },
+    ],
+  },
+  {
     puzzle: 'Square-1 & Clock (WCA)',
     color: 'border-purple-500/30 bg-purple-950/20',
     titleColor: 'text-purple-300',
     items: [
       { sym: '(u, d) và /', desc: 'Square-1: xoay tầng U u×30°, tầng D d×30°, rồi chém nửa phải 180° qua "/".' },
-      { sym: 'UR, DR, DL, UL', desc: 'Clock: nâng 1 chốt Pin góc lên rồi xoay bánh răng (cùng với Tâm).' },
-      { sym: 'U, R, D, L, ALL, y2', desc: 'Clock: nâng cặp 2 Pin / 4 Pin (+ thuận kim, - ngược kim), y2 lật sang mặt sau.' },
+      { sym: 'UR+, DR-, DL+, UL-', desc: 'Clock: nâng 1 chốt Pin góc lên rồi xoay bánh răng theo số giờ (+ thuận / - ngược).' },
+      { sym: 'U, R, D, L, ALL, y2', desc: 'Clock (Flip & 7-Simul): nâng cặp 2 Pin / 4 Pin ALL; y2 lật sang mặt đối diện.' },
+    ],
+  },
+  {
+    puzzle: 'FTO (Face-Turning Octahedron)',
+    color: 'border-rose-500/30 bg-rose-950/20',
+    titleColor: 'text-rose-300',
+    items: [
+      { sym: 'U, D, F, B, R, L, BR, BL', desc: 'Xoay 1 trong 8 mặt tam giác 120° (chỉ có X thuận và X\' ngược, không có X2).' },
+      { sym: '2F, 2D, 2L, 2BL', desc: 'Lát sâu 2 lớp trong Bencisco L3T (Last 3 Triangles) để hoán vị tam giác siêu ngắn.' },
     ],
   },
 ];

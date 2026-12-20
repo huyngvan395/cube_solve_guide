@@ -19,6 +19,8 @@ const FACE_VI: Record<string, string> = {
   BL: 'Mặt Sau-Trái (BL)',
   DR: 'Mặt Dưới-Phải (DR)',
   DL: 'Mặt Dưới-Trái (DL)',
+  UR: 'Đỉnh Trên-Phải (UR)',
+  UL: 'Đỉnh Trên-Trái (UL)',
 };
 
 const CLOCK_PIN_VI: Record<string, string> = {
@@ -80,15 +82,15 @@ export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): To
         detail: 'Quay đồng hồ 180° theo trục đứng (giữ đỉnh 12 giờ luôn ở phía trên).',
       };
     }
-    const cm = t.match(/^(ALL|UR|DR|DL|UL|U|R|D|L)(\d+)([+-])$/);
+    const cm = t.match(/^(ALL|UR|DR|DL|UL|U|R|D|L)(\d*)([+-])$/);
     if (cm) {
       const pinName = CLOCK_PIN_VI[cm[1]] || cm[1];
-      const hours = cm[2];
+      const hours = cm[2] || 'N';
       const dir = cm[3] === '+' ? 'thuận chiều kim đồng hồ (+)' : 'ngược chiều kim đồng hồ (-)';
       return {
         token: t,
-        title: `${pinName} • ${hours} giờ ${cm[3]}`,
-        detail: `Nâng ${pinName} lên rồi xoay bánh răng góc tương ứng ${hours} nấc giờ ${dir}.`,
+        title: `${pinName} • ${cm[2] ? `${hours} giờ ` : ''}${cm[3]}`,
+        detail: `Nâng ${pinName} lên rồi xoay bánh răng góc tương ứng ${cm[2] ? `${hours} nấc giờ ` : ''}${dir}.`,
       };
     }
   }
@@ -110,6 +112,16 @@ export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): To
       token: t,
       title: `Đỉnh Nhỏ (Tip) ${base}${isPrime ? "'" : ''}`,
       detail: `Chỉ xoay phần chóp đỉnh nhỏ ${FACE_VI[base] || base} 120° ${isPrime ? 'ngược' : 'thuận'} chiều kim đồng hồ.`,
+    };
+  }
+
+  if (puzzleId === 'skewb' && /^[rlub]'?$/.test(t)) {
+    const base = t[0].toUpperCase();
+    const isPrime = t.endsWith("'");
+    return {
+      token: t,
+      title: `Trục Góc Skewb ${base}${isPrime ? "'" : ''} (Sarah / FCN)`,
+      detail: `Xoay nửa khối Skewb qua trục góc ${FACE_VI[base] || base} góc 120° ${isPrime ? 'ngược' : 'thuận'} chiều kim đồng hồ.`,
     };
   }
 
@@ -155,26 +167,26 @@ export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): To
     };
   }
 
-  const innerM = t.match(/^(\d)([RLUDFB])(w)?(2'?|')?$/);
+  const innerM = t.match(/^(\d)(BL|BR|FR|FL|[RLUDFB])(w)?(2'?|')?$/);
   if (innerM) {
     const depth = innerM[1];
     const face = innerM[2];
-    const isWide = Boolean(innerM[3]) || puzzleId === 'master_tetraminx';
+    const isTriWide = puzzleId === 'master_tetraminx' || puzzleId === 'fto';
+    const isWide = Boolean(innerM[3]) || isTriWide;
     const mod = innerM[4] || '';
-    const angle =
-      puzzleId === 'master_tetraminx'
-        ? mod === "'"
-          ? '120° ngược kim'
-          : '120° thuận kim'
-        : mod.startsWith('2')
-        ? '180°'
-        : mod === "'"
-        ? '90° ngược chiều kim đồng hồ'
-        : '90° thuận chiều kim đồng hồ';
+    const angle = isTriWide
+      ? mod === "'"
+        ? '120° ngược chiều kim đồng hồ'
+        : '120° thuận chiều kim đồng hồ'
+      : mod.startsWith('2')
+      ? '180°'
+      : mod === "'"
+      ? '90° ngược chiều kim đồng hồ'
+      : '90° thuận chiều kim đồng hồ';
     return {
       token: t,
       title: isWide
-        ? `Xoay ${depth} Tầng ${FACE_VI[face] || face}`
+        ? `Xoay Sâu ${depth} Tầng ${FACE_VI[face] || face}`
         : `Lát Trong Số ${depth} (${FACE_VI[face] || face})`,
       detail: isWide
         ? `Kẹp đồng thời ${depth} tầng từ ${FACE_VI[face] || face} xoay ${angle}.`
@@ -186,7 +198,12 @@ export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): To
   if (wideM) {
     const face = wideM[1][0].toUpperCase();
     const mod = wideM[2] || '';
-    const angle = mod.startsWith('2')
+    const isTriWide = puzzleId === 'master_tetraminx' || puzzleId === 'fto';
+    const angle = isTriWide
+      ? mod === "'"
+        ? '120° ngược chiều kim đồng hồ'
+        : '120° thuận chiều kim đồng hồ'
+      : mod.startsWith('2')
       ? '180°'
       : mod === "'"
       ? '90° ngược chiều kim đồng hồ'
@@ -198,7 +215,7 @@ export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): To
     };
   }
 
-  const stdM = t.match(/^(FR|FL|BR|BL|DR|DL|[RLUDFB])(2'?|')?$/);
+  const stdM = t.match(/^(FR|FL|BR|BL|DR|DL|UR|UL|[RLUDFB])(2'?|')?$/);
   if (stdM) {
     const face = stdM[1];
     const mod = stdM[2] || '';

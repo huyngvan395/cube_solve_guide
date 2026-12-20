@@ -60,14 +60,18 @@ export const CubeCasesPage: FC<{ onOpenNotation?: () => void }> = ({ onOpenNotat
     setSearchParams(next, { replace: true });
   };
 
-  // Available groups under current level filter
+  // Available groups with per-group counts under current level filter
   const availableGroups = useMemo(() => {
-    if (!cube) return [];
+    if (!cube) return [] as Array<{ name: string; count: number }>;
     const base =
       levelFilter === 'all'
         ? cube.cases
         : cube.cases.filter((c) => c.level === levelFilter);
-    return Array.from(new Set(base.map((c) => c.group)));
+    const counts = new Map<string, number>();
+    for (const c of base) {
+      counts.set(c.group, (counts.get(c.group) || 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
   }, [cube, levelFilter]);
 
   const filteredCases = useMemo(() => {
@@ -259,13 +263,13 @@ export const CubeCasesPage: FC<{ onOpenNotation?: () => void }> = ({ onOpenNotat
           </div>
         </div>
 
-        {/* Group Chips & Status Pills */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-          <div className="flex flex-wrap items-center gap-1.5">
+        {/* Group Chips (horizontally scrollable on mobile for cubes with many groups like 2x2 CLL / 4x4 PLL) & Status Pills */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-800/80">
+          <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap pb-1.5 sm:pb-0 sm:flex-wrap sm:overflow-visible">
             <button
               type="button"
               onClick={() => updateParam('group', 'all')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all shrink-0 whitespace-nowrap ${
                 groupFilter === 'all'
                   ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
                   : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-white'
@@ -275,21 +279,21 @@ export const CubeCasesPage: FC<{ onOpenNotation?: () => void }> = ({ onOpenNotat
             </button>
             {availableGroups.map((grp) => (
               <button
-                key={grp}
+                key={grp.name}
                 type="button"
-                onClick={() => updateParam('group', grp)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
-                  groupFilter === grp
+                onClick={() => updateParam('group', grp.name)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
+                  groupFilter === grp.name
                     ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
                     : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-white'
                 }`}
               >
-                {grp}
+                {grp.name} <span className="opacity-70">({grp.count})</span>
               </button>
             ))}
           </div>
 
-          <div className="flex items-center gap-1 text-[11px]">
+          <div className="flex items-center gap-1 text-[11px] shrink-0">
             {(
               [
                 { id: 'all', label: 'Mọi trạng thái' },

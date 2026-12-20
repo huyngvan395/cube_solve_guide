@@ -9,7 +9,10 @@ import { MEGAMINX } from './megaminx';
 import { SKEWB } from './skewb';
 import { SQUARE_1 } from './square1';
 import { CLOCK } from './clock';
-import { FTO, KILOMINX, REDI_CUBE, MASTER_TETRAMINX } from './extended';
+import { FTO } from './fto';
+import { KILOMINX } from './kilominx';
+import { REDI_CUBE } from './rediCube';
+import { MASTER_TETRAMINX } from './masterTetraminx';
 
 export * from '../../types/cubes';
 
