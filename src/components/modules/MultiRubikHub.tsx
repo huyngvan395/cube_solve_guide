@@ -529,7 +529,7 @@ export const MultiRubikHub: FC<MultiRubikHubProps> = ({
                     <p className="text-xs text-slate-400">{cat.subtitle}</p>
                   </div>
                   <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-cyan-400 self-start sm:self-auto">
-                    {cat.badge}
+                    {items.length} Khối
                   </span>
                 </div>
 

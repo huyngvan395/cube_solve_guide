@@ -1,4 +1,11 @@
-import { useState, type FC, type ElementType } from 'react';
+import { useState, useEffect, type FC, type ElementType } from 'react';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  useLocation,
+} from 'react-router-dom';
 import {
   Compass,
   Layers,
@@ -7,126 +14,143 @@ import {
   Menu,
   X,
   Zap,
-  Target,
   Trophy,
   HelpCircle,
   BookOpen,
   Boxes,
-  Gamepad2,
+  Home,
 } from 'lucide-react';
-import { CrossTrainer } from './components/modules/CrossTrainer';
-import { F2LTrainer } from './components/modules/F2LTrainer';
-import { OLLPLLTrainer } from './components/modules/OLLPLLTrainer';
-import { SplitTimer } from './components/modules/SplitTimer';
-import { MultiRubikHub } from './components/modules/MultiRubikHub';
+import { HomePage } from './pages/HomePage';
+import { CubeOverviewPage } from './pages/CubeOverviewPage';
+import { CubeCasesPage } from './pages/CubeCasesPage';
+import { CaseDetailPage } from './pages/CaseDetailPage';
+import { CubeSimulatorPage } from './pages/CubeSimulatorPage';
+import { CubeTimerPage } from './pages/CubeTimerPage';
+import { CfopPage } from './pages/CfopPage';
+import { NotationPage } from './pages/NotationPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { NotationGuideModal } from './components/NotationGuideModal';
+import { GlobalSearchBar } from './components/GlobalSearchBar';
+import { PuzzleEmblemIcon } from './components/MultiPuzzleDiagram';
+import { PUZZLE_CATALOG } from './data/cubes';
 import { getStoredSolves, computeStats } from './utils/storage';
 import { CubeSettingsProvider, useCubeSettings } from './context/CubeSettingsContext';
 
-type TabId = 'f2l' | 'cross' | 'ollpll' | 'timer' | 'rubik_catalog' | 'rubik_lab';
-
-interface NavItem {
-  id: TabId;
-  section: 'cfop' | 'multi';
+interface SidebarNavItem {
+  to: string;
+  matchPrefix: string;
+  exact?: boolean;
   title: string;
   subtitle: string;
-  target: string;
   icon: ElementType;
   badge?: string;
   badgeColor?: string;
 }
 
-const NAV_ITEMS: NavItem[] = [
+const MAIN_NAV_ITEMS: SidebarNavItem[] = [
   {
-    id: 'rubik_catalog',
-    section: 'multi',
-    title: 'Các Loại Rubik (Tới 5x5)',
-    subtitle: '2x2–5x5, WCA & Biến thể',
-    target: '13 Loại',
-    icon: Boxes,
-    badge: '13 Khối',
+    to: '/',
+    matchPrefix: '/',
+    exact: true,
+    title: 'Trang Chủ & 13 Khối',
+    subtitle: '2x2–5x5, WCA & Mở rộng',
+    icon: Home,
+    badge: `${PUZZLE_CATALOG.length} Khối`,
     badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
   },
   {
-    id: 'rubik_lab',
-    section: 'multi',
-    title: 'Mô Phỏng & Luyện Đa Khối',
-    subtitle: 'Case hình 3D • Tự xoay • Timer',
-    target: '3D / 2D',
-    icon: Gamepad2,
-    badge: 'New Lab',
-    badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+    to: '/notation',
+    matchPrefix: '/notation',
+    title: 'Bảng Ký Hiệu WCA',
+    subtitle: '3x3, Big Cube & Biến thể',
+    icon: BookOpen,
+    badge: 'Tra cứu',
+    badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
   },
+];
+
+const CFOP_NAV_ITEMS: SidebarNavItem[] = [
   {
-    id: 'cross',
-    section: 'cfop',
+    to: '/cfop/cross',
+    matchPrefix: '/cfop/cross',
     title: 'Cross & Blind Cross',
     subtitle: 'Mục tiêu: < 2.0s (12%)',
-    target: '< 2.0s',
     icon: Compass,
-    badge: 'Module 1',
+    badge: '< 2.0s',
     badgeColor: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
   },
   {
-    id: 'f2l',
-    section: 'cfop',
-    title: 'F2L Thực Chiến & Lookahead',
-    subtitle: 'Có hình 3D từng trường hợp',
-    target: '< 7.5s',
+    to: '/cfop/f2l',
+    matchPrefix: '/cfop/f2l',
+    title: 'F2L Thực Chiến (41)',
+    subtitle: 'Có hình 3D từng case',
     icon: Layers,
     badge: '41 Cases',
     badgeColor: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
   },
   {
-    id: 'ollpll',
-    section: 'cfop',
-    title: 'OLL / 2-Sided PLL Quiz',
-    subtitle: 'Mục tiêu: < 5.7s (38%)',
-    target: '1-Look',
+    to: '/cfop/oll-pll',
+    matchPrefix: '/cfop/oll-pll',
+    title: 'OLL & 2-Sided PLL',
+    subtitle: '57 OLL • 21 PLL • Quiz',
     icon: Sparkles,
     badge: '78 Algs',
     badgeColor: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
   },
   {
-    id: 'timer',
-    section: 'cfop',
-    title: 'Smart Split Timer (3x3)',
+    to: '/cfop/timer',
+    matchPrefix: '/cfop/timer',
+    title: 'Smart Split Timer 3x3',
     subtitle: 'Chẩn đoán điểm nghẽn',
-    target: 'Sub-15',
     icon: Timer,
-    badge: 'WCA Pro',
+    badge: 'Sub-15',
     badgeColor: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
   },
 ];
 
-const AppContent: FC = () => {
+const ScrollToTop: FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname]);
+  return null;
+};
+
+const AppShell: FC = () => {
+  const { pathname } = useLocation();
   const { bottomColor, setBottomColor } = useCubeSettings();
-  const [activeTab, setActiveTab] = useState<TabId>('f2l');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
   const [showNotationModal, setShowNotationModal] = useState<boolean>(false);
 
-  // Load solves stats for sidebar badge
   const solves = getStoredSolves();
   const stats = computeStats(solves);
 
+  const isNavActive = (item: SidebarNavItem) => {
+    if (item.exact) return pathname === item.to;
+    return pathname === item.matchPrefix || pathname.startsWith(`${item.matchPrefix}/`);
+  };
+
   return (
     <div className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col font-sans">
-      {/* Mobile Top Navbar */}
-      <header className="lg:hidden bg-slate-950/90 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-40 backdrop-blur-md">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-600 to-emerald-400 flex items-center justify-center font-bold text-black text-sm shadow-md shadow-cyan-500/20">
-            3x3
-          </div>
-          <span className="font-bold text-base tracking-tight text-white">
-            Sub-15 <span className="text-cyan-400">CFOP</span>
-          </span>
-        </div>
+      <ScrollToTop />
 
-        <div className="flex items-center gap-2">
+      {/* Mobile Top Navbar */}
+      <header className="lg:hidden bg-slate-950/95 border-b border-slate-800 px-3.5 py-2.5 flex items-center justify-between sticky top-0 z-40 backdrop-blur-md">
+        <Link to="/" className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-emerald-400 flex items-center justify-center font-black text-slate-950 text-xs shadow-md shadow-cyan-500/20">
+            WCA
+          </div>
+          <span className="font-extrabold text-sm tracking-tight text-white">
+            Cube <span className="text-cyan-400">Guide</span>
+          </span>
+        </Link>
+
+        <div className="flex items-center gap-1.5">
           {/* Mobile Bottom Color Switcher */}
           <div className="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[11px] font-bold">
             <button
+              type="button"
               onClick={() => setBottomColor('white')}
               className={`px-2 py-1 rounded-md transition-all flex items-center gap-1 ${
                 bottomColor === 'white'
@@ -138,6 +162,7 @@ const AppContent: FC = () => {
               Trắng
             </button>
             <button
+              type="button"
               onClick={() => setBottomColor('yellow')}
               className={`px-2 py-1 rounded-md transition-all flex items-center gap-1 ${
                 bottomColor === 'yellow'
@@ -151,83 +176,78 @@ const AppContent: FC = () => {
           </div>
 
           <button
+            type="button"
             onClick={() => setShowNotationModal(true)}
-            className="px-2.5 py-1.5 bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm"
+            className="p-2 bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 rounded-lg"
+            title="Bảng Ký Hiệu Nhanh"
           >
-            <BookOpen size={14} /> Ký hiệu
+            <BookOpen size={16} />
           </button>
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 bg-slate-900 border border-slate-800 text-slate-300 rounded-lg"
+            aria-label="Mở menu điều hướng"
           >
-            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </header>
 
       {/* Main Layout Body */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Desktop Sidebar (Fixed Left) */}
+        {/* Desktop & Drawer Sidebar */}
         <aside
           className={`fixed inset-y-0 left-0 z-50 w-72 bg-[#0b0f19] border-r border-slate-800/80 flex flex-col justify-between transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
             mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
-          {/* Logo, Goal Banner & Global Bottom Color */}
-          <div className="p-5 border-b border-slate-800/80 space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-emerald-400 flex items-center justify-center font-black text-slate-950 text-base shadow-lg shadow-cyan-500/20">
-                15s
+          {/* Logo & Global Bottom Color */}
+          <div className="p-4 border-b border-slate-800/80 space-y-3">
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-3 group"
+            >
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-emerald-400 flex items-center justify-center font-black text-slate-950 text-sm shadow-lg shadow-cyan-500/20">
+                WCA
               </div>
               <div>
-                <h1 className="font-extrabold text-base tracking-tight text-white flex items-center gap-1.5">
-                  Sub-15 <span className="text-cyan-400">CFOP</span>
+                <h1 className="font-extrabold text-base tracking-tight text-white group-hover:text-cyan-300 transition-colors">
+                  Cube <span className="text-cyan-400">Solve Guide</span>
                 </h1>
-                <p className="text-[11px] text-slate-400 font-medium">Speedcubing Reflex Engine</p>
+                <p className="text-[11px] text-slate-400 font-medium">
+                  13 Khối Rubik &amp; Sub-15 CFOP
+                </p>
               </div>
-            </div>
+            </Link>
 
-            {/* Sub-15 Target Banner */}
-            <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs">
-              <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 mb-1">
-                <span className="flex items-center gap-1 text-cyan-400">
-                  <Target size={13} /> TIÊU CHUẨN VÀNG:
-                </span>
-                <span className="font-mono text-emerald-400">15.00s</span>
-              </div>
-              <div className="text-[11px] text-slate-400 leading-tight">
-                Cross 1.8s &bull; F2L 7.5s &bull; OLL 2.5s &bull; PLL 3.2s
-              </div>
-            </div>
-
-            {/* Global Bottom Color Switcher (Desktop Sidebar) */}
-            <div className="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800/90 flex items-center justify-between shadow-inner">
-              <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
-                Màu mặt đáy (D):
-              </span>
+            {/* Global Bottom Color Switcher */}
+            <div className="p-2 rounded-xl bg-slate-950/90 border border-slate-800/90 flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-300 pl-1">Màu đáy (D):</span>
               <div className="flex items-center gap-1 bg-slate-900/90 p-0.5 rounded-lg border border-slate-800">
                 <button
+                  type="button"
                   onClick={() => setBottomColor('white')}
                   className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-all ${
                     bottomColor === 'white'
-                      ? 'bg-white text-black shadow-md shadow-white/20'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                      ? 'bg-white text-black shadow'
+                      : 'text-slate-400 hover:text-white'
                   }`}
-                  title="Mặt đáy Trắng, Mặt trên Vàng (Chuẩn 95% Cuber)"
                 >
-                  <span className="w-2.5 h-2.5 rounded-full bg-white border border-slate-400 inline-block" />
+                  <span className="w-2 h-2 rounded-full bg-white border border-slate-400" />
                   Trắng
                 </button>
                 <button
+                  type="button"
                   onClick={() => setBottomColor('yellow')}
                   className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-all ${
                     bottomColor === 'yellow'
-                      ? 'bg-yellow-400 text-black shadow-md shadow-yellow-400/20'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                      ? 'bg-yellow-400 text-black shadow'
+                      : 'text-slate-400 hover:text-white'
                   }`}
-                  title="Mặt đáy Vàng, Mặt trên Trắng"
                 >
-                  <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 border border-yellow-500 inline-block" />
+                  <span className="w-2 h-2 rounded-full bg-yellow-400" />
                   Vàng
                 </button>
               </div>
@@ -235,99 +255,152 @@ const AppContent: FC = () => {
           </div>
 
           {/* Navigation Links */}
-          <nav className="p-3 space-y-3 flex-1 overflow-y-auto">
-            {[
-              { key: 'multi' as const, heading: 'Đa Khối Rubik (2x2–5x5 & Biến Thể)' },
-              { key: 'cfop' as const, heading: '4 Module 3x3 Sub-15 CFOP' },
-            ].map((group) => (
-              <div key={group.key} className="space-y-1.5">
-                <span className="px-3 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">
-                  {group.heading}
-                </span>
+          <nav className="p-3 space-y-4 flex-1 overflow-y-auto">
+            {/* Core Pages */}
+            <div className="space-y-1">
+              <span className="px-2.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">
+                Điều Hướng Chính
+              </span>
+              {MAIN_NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = isNavActive(item);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all group ${
+                      active
+                        ? 'bg-cyan-500/15 border border-cyan-500/30 text-white'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 border border-transparent'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className={`p-1.5 rounded-lg shrink-0 ${
+                          active
+                            ? 'bg-cyan-500 text-slate-950'
+                            : 'bg-slate-900 text-slate-400 group-hover:text-white'
+                        }`}
+                      >
+                        <Icon size={16} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-xs text-white truncate">{item.title}</div>
+                        <div className="text-[10px] text-slate-400 truncate">{item.subtitle}</div>
+                      </div>
+                    </div>
+                    {item.badge && (
+                      <span
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${item.badgeColor}`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
 
-                {NAV_ITEMS.filter((i) => i.section === group.key).map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === item.id;
-
+            {/* Quick Jump to All WCA Cubes */}
+            <div className="space-y-1.5">
+              <span className="px-2.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                <Boxes size={11} /> Truy Cập Nhanh Khối Rubik
+              </span>
+              <div className="grid grid-cols-2 gap-1">
+                {PUZZLE_CATALOG.map((cube) => {
+                  const isCubeActive = pathname.startsWith(`/cubes/${cube.id}`);
                   return (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        setActiveTab(item.id);
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all group ${
-                        isActive
-                          ? 'bg-cyan-500/15 border border-cyan-500/30 text-white shadow-lg shadow-cyan-950/40'
-                          : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 border border-transparent'
+                    <Link
+                      key={cube.id}
+                      to={`/cubes/${cube.id}`}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 border transition-all ${
+                        isCubeActive
+                          ? 'bg-cyan-500/15 border-cyan-400/50 text-white'
+                          : 'bg-slate-950/60 border-slate-800/80 text-slate-300 hover:border-slate-700 hover:text-white'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div
-                          className={`p-2 rounded-lg transition-colors shrink-0 ${
-                            isActive
-                              ? 'bg-cyan-500 text-black shadow-md shadow-cyan-500/30'
-                              : 'bg-slate-900 text-slate-400 group-hover:text-white group-hover:bg-slate-800'
-                          }`}
-                        >
-                          <Icon size={17} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-semibold text-xs sm:text-sm leading-tight text-white truncate">
-                            {item.title}
-                          </div>
-                          <div className="text-[11px] text-slate-400 mt-0.5 truncate">
-                            {item.subtitle}
-                          </div>
-                        </div>
-                      </div>
-
-                      {item.badge && (
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 ml-1 ${item.badgeColor}`}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
-                    </button>
+                      <PuzzleEmblemIcon puzzleId={cube.id} size={18} className="shrink-0" />
+                      <span className="truncate">{cube.shortName}</span>
+                    </Link>
                   );
                 })}
               </div>
-            ))}
-          </nav>
-
-          {/* Sidebar Footer: Quick Stats & Guide */}
-          <div className="p-4 border-t border-slate-800/80 bg-slate-950/60 space-y-3">
-            {/* Session Stats Mini Widget */}
-            <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs space-y-1.5">
-              <div className="flex items-center justify-between text-slate-400">
-                <span className="flex items-center gap-1 text-[11px] font-semibold">
-                  <Trophy size={13} className="text-amber-400" /> Đã hoàn thành:
-                </span>
-                <span className="font-mono font-bold text-white">{stats.count} solves</span>
-              </div>
-              <div className="flex items-center justify-between text-slate-400">
-                <span className="text-[11px]">Best Single:</span>
-                <span className="font-mono font-bold text-emerald-400">
-                  {stats.best ? `${stats.best.toFixed(2)}s` : '--'}
-                </span>
-              </div>
             </div>
 
-            {/* Quick Actions */}
-            <div className="space-y-1.5">
-              <button
-                onClick={() => setShowNotationModal(true)}
-                className="w-full py-2 px-3 bg-cyan-950/40 hover:bg-cyan-900/60 text-cyan-300 border border-cyan-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm"
-              >
-                <BookOpen size={14} /> Quy Chuẩn Ký Hiệu (Notation)
-              </button>
+            {/* 3x3 Sub-15 CFOP Modules */}
+            <div className="space-y-1">
+              <span className="px-2.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">
+                Chuyên Sâu 3x3 Sub-15 CFOP
+              </span>
+              {CFOP_NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = isNavActive(item);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`w-full flex items-center justify-between p-2 rounded-xl transition-all group ${
+                      active
+                        ? 'bg-emerald-500/15 border border-emerald-500/30 text-white'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 border border-transparent'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className={`p-1.5 rounded-lg shrink-0 ${
+                          active
+                            ? 'bg-emerald-500 text-slate-950'
+                            : 'bg-slate-900 text-slate-400 group-hover:text-white'
+                        }`}
+                      >
+                        <Icon size={15} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-xs text-white truncate">{item.title}</div>
+                        <div className="text-[10px] text-slate-400 truncate">{item.subtitle}</div>
+                      </div>
+                    </div>
+                    {item.badge && (
+                      <span
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${item.badgeColor}`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
 
+          {/* Sidebar Footer */}
+          <div className="p-3.5 border-t border-slate-800/80 bg-slate-950/60 space-y-2.5">
+            <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-[11px] text-slate-400 font-semibold">
+                <Trophy size={13} className="text-amber-400" /> 3x3 Best:
+              </span>
+              <span className="font-mono font-bold text-emerald-400">
+                {stats.best ? `${stats.best.toFixed(2)}s` : '--'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5">
               <button
-                onClick={() => setShowGuideModal(true)}
-                className="w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-medium flex items-center justify-center gap-2 border border-slate-800 transition-colors"
+                type="button"
+                onClick={() => setShowNotationModal(true)}
+                className="py-2 px-2 bg-cyan-950/40 hover:bg-cyan-900/60 text-cyan-300 border border-cyan-500/30 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition-colors"
               >
-                <HelpCircle size={14} className="text-slate-400" /> Cẩm Nang Sub-15 CFOP
+                <BookOpen size={13} /> Ký hiệu
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowGuideModal(true)}
+                className="py-2 px-2 bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 border border-slate-800 transition-colors"
+              >
+                <HelpCircle size={13} /> Cẩm nang
               </button>
             </div>
           </div>
@@ -343,75 +416,73 @@ const AppContent: FC = () => {
 
         {/* Main Content Area */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto overflow-y-auto w-full">
-          {/* Top Quick Status Bar (Desktop) */}
-          <div className="hidden lg:flex items-center justify-between pb-4 mb-4 border-b border-slate-800/60">
-            <div className="flex items-center gap-2.5">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Hệ màu thực chiến:</span>
+          {/* Desktop Top Quick Header: Global Search + Notation Shortcut */}
+          <div className="hidden lg:flex items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-800/70">
+            <div className="w-full max-w-xl">
+              <GlobalSearchBar />
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
               <span
-                className={`px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-2 shadow-sm ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 ${
                   bottomColor === 'white'
-                    ? 'bg-white/10 text-white border-white/25'
-                    : 'bg-yellow-400/10 text-yellow-300 border-yellow-400/35'
+                    ? 'bg-white/5 text-slate-200 border-white/15'
+                    : 'bg-yellow-400/10 text-yellow-300 border-yellow-400/30'
                 }`}
               >
                 <span
-                  className={`w-2.5 h-2.5 rounded-full ${
-                    bottomColor === 'white' ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'bg-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.8)]'
+                  className={`w-2 h-2 rounded-full ${
+                    bottomColor === 'white' ? 'bg-white' : 'bg-yellow-400'
                   }`}
                 />
-                {bottomColor === 'white'
-                  ? 'Đáy Trắng (Cross White) — Tầng cuối Vàng'
-                  : 'Đáy Vàng (Cross Yellow) — Tầng cuối Trắng'}
+                {bottomColor === 'white' ? 'Đáy Trắng' : 'Đáy Vàng'}
               </span>
-            </div>
 
-            <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() => setShowNotationModal(true)}
-                className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm"
+                className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-800 hover:border-cyan-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
               >
-                <BookOpen size={14} className="text-cyan-400" /> Bảng Ký Hiệu (Notation)
+                <BookOpen size={14} /> Bảng Ký Hiệu
               </button>
             </div>
           </div>
 
-          {activeTab === 'rubik_catalog' && (
-            <MultiRubikHub
-              key="rubik-catalog"
-              initialMode="catalog"
-              onJumpTo3x3Module={(tab) => setActiveTab(tab)}
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/cfop" element={<CfopPage />} />
+            <Route path="/cfop/:section" element={<CfopPage />} />
+            <Route path="/cubes/:cubeId" element={<CubeOverviewPage />} />
+            <Route
+              path="/cubes/:cubeId/cases"
+              element={<CubeCasesPage onOpenNotation={() => setShowNotationModal(true)} />}
             />
-          )}
-          {activeTab === 'rubik_lab' && (
-            <MultiRubikHub
-              key="rubik-lab"
-              initialMode="cases"
-              onJumpTo3x3Module={(tab) => setActiveTab(tab)}
-            />
-          )}
-          {activeTab === 'cross' && <CrossTrainer />}
-          {activeTab === 'f2l' && <F2LTrainer />}
-          {activeTab === 'ollpll' && <OLLPLLTrainer />}
-          {activeTab === 'timer' && <SplitTimer />}
+            <Route path="/cubes/:cubeId/cases/:caseId" element={<CaseDetailPage />} />
+            <Route path="/cubes/:cubeId/simulator" element={<CubeSimulatorPage />} />
+            <Route path="/cubes/:cubeId/timer" element={<CubeTimerPage />} />
+            <Route path="/notation" element={<NotationPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
         </main>
       </div>
 
-      {/* Notation Guide Modal */}
+      {/* Global Notation Modal (Accessible from any page) */}
       <NotationGuideModal
         isOpen={showNotationModal}
         onClose={() => setShowNotationModal(false)}
       />
 
-      {/* Guide Modal */}
+      {/* Sub-15 Guide Modal */}
       {showGuideModal && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <Zap size={20} className="text-cyan-400" />
-                <h3 className="text-lg font-bold text-white">Cẩm Nang Đột Phá Mốc Sub-15 CFOP</h3>
+                <h3 className="text-lg font-bold text-white">Cẩm Nang Luyện Giải Rubik Hiệu Quả</h3>
               </div>
               <button
+                type="button"
                 onClick={() => setShowGuideModal(false)}
                 className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg"
               >
@@ -420,45 +491,35 @@ const AppContent: FC = () => {
             </div>
 
             <div className="space-y-3 text-xs md:text-sm text-slate-300 leading-relaxed">
-              <p>
-                Để phá vỡ rào cản 15 giây (Sub-15) trên Rubik 3x3, yếu tố quyết định <strong>không phải là TPS (xoay nhanh đến mức nào)</strong>, mà là <strong>tỷ lệ thời gian dừng (Pause Time)</strong> giữa các giai đoạn.
-              </p>
-
               <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
-                <strong className="text-cyan-400 block font-bold">1. Cross (&le; 2.0s — 12%):</strong>
+                <strong className="text-cyan-400 block font-bold">1. Học đúng tầng Cơ bản trước Tốc độ:</strong>
                 <span>
-                  Quy hoạch 100% lời giải (dưới 8 moves) ngay trong 15s inspection. Nhắm mắt giải mù (Blind Cross) để giải phóng tầm mắt tìm kiếm cặp F2L đầu tiên.
+                  Trên mỗi khối Rubik, hãy bật tab <strong>Cơ bản — Để giải được</strong> để làm chủ trọn vẹn quy trình giải từ đầu tới cuối, sau đó mới chuyển sang tab <strong>Tốc độ</strong> (Ortega, Yau, Full 12 L2E, Full 35 L4E, Full 4LLL...).
                 </span>
               </div>
 
               <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
-                <strong className="text-emerald-400 block font-bold">2. F2L (&le; 7.5s — 50%):</strong>
+                <strong className="text-emerald-400 block font-bold">2. Dùng Setup Scramble &amp; Tooltip Ký Hiệu:</strong>
                 <span>
-                  Chiếm 50% thời gian toàn bài giải. Ưu tiên giải vào các Back Slot (BR, BL) trước để giữ góc nhìn thoáng. Luyện giải không xoay khối (Rotationless) và triệt tiêu độ khựng (Anti-Pause) bằng kỹ thuật Lookahead.
+                  Mỗi case đều có sẵn <strong>Setup</strong> để bạn tự tạo đúng thế đó trên khối Rubik thật. Nếu gặp ký hiệu lạ như <code>Rw</code>, <code>3Rw'</code>, <code>(1, 0)</code>, <code>UR2+</code>, chỉ cần chạm/di chuột vào ký hiệu đó để xem giải thích tiếng Việt ngay tại chỗ.
                 </span>
               </div>
 
               <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
-                <strong className="text-amber-400 block font-bold">3. OLL (&le; 2.5s — 17%):</strong>
+                <strong className="text-amber-400 block font-bold">3. Theo dõi tiến độ &amp; lọc case chưa thuộc:</strong>
                 <span>
-                  Đạt phản xạ 1-Look OLL (57 cases). Nhận diện hình khối theo cụm cạnh/góc trong 0.2s và thực hiện chuỗi trigger không ngắt quãng.
-                </span>
-              </div>
-
-              <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
-                <strong className="text-purple-400 block font-bold">4. PLL (&le; 3.2s — 21%):</strong>
-                <span>
-                  Luyện kỹ năng <strong>2-Sided PLL Recognition</strong> ở Module 3. Nhận diện loại PLL chỉ qua 2 mặt Front-Right trong dưới 1.0s mà không cần xoay khối tìm headlights.
+                  Đánh dấu từng case là <strong>Đang luyện</strong> hoặc <strong>Đã thuộc</strong> rồi bật bộ lọc <strong>"Chỉ hiện case chưa thuộc"</strong> để tập trung ôn dứt điểm các thế còn yếu.
                 </span>
               </div>
             </div>
 
             <div className="pt-3 border-t border-slate-800 flex justify-end">
               <button
+                type="button"
                 onClick={() => setShowGuideModal(false)}
-                className="px-5 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs rounded-xl shadow-lg shadow-cyan-500/20 transition-all"
+                className="px-5 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs rounded-xl shadow-lg shadow-cyan-500/20"
               >
-                Đã hiểu & Bắt đầu luyện tập
+                Đã hiểu &amp; Tiếp tục luyện tập
               </button>
             </div>
           </div>
@@ -471,7 +532,9 @@ const AppContent: FC = () => {
 export const App: FC = () => {
   return (
     <CubeSettingsProvider>
-      <AppContent />
+      <BrowserRouter>
+        <AppShell />
+      </BrowserRouter>
     </CubeSettingsProvider>
   );
 };

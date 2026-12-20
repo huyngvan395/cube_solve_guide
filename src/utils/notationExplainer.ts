@@ -1,0 +1,245 @@
+import type { SupportedPuzzleId } from '../components/Rubik3DViewer';
+
+export interface TokenExplanation {
+  token: string;
+  title: string;
+  detail: string;
+}
+
+const FACE_VI: Record<string, string> = {
+  R: 'Mặt Phải (Right)',
+  L: 'Mặt Trái (Left)',
+  U: 'Mặt Trên (Up)',
+  D: 'Mặt Đáy (Down)',
+  F: 'Mặt Trước (Front)',
+  B: 'Mặt Sau (Back)',
+  FR: 'Mặt Trước-Phải (FR)',
+  FL: 'Mặt Trước-Trái (FL)',
+  BR: 'Mặt Sau-Phải (BR)',
+  BL: 'Mặt Sau-Trái (BL)',
+  DR: 'Mặt Dưới-Phải (DR)',
+  DL: 'Mặt Dưới-Trái (DL)',
+};
+
+const CLOCK_PIN_VI: Record<string, string> = {
+  UR: 'Chốt Pin Trên-Phải (UR)',
+  DR: 'Chốt Pin Dưới-Phải (DR)',
+  DL: 'Chốt Pin Dưới-Trái (DL)',
+  UL: 'Chốt Pin Trên-Trái (UL)',
+  U: 'Cặp 2 Pin Trên (UL + UR)',
+  R: 'Cặp 2 Pin Phải (UR + DR)',
+  D: 'Cặp 2 Pin Dưới (DL + DR)',
+  L: 'Cặp 2 Pin Trái (UL + DL)',
+  ALL: 'Cả 4 Chốt Pin Nổi Lên (ALL)',
+};
+
+export function tokenizeAlgorithm(puzzleId: SupportedPuzzleId, alg: string): string[] {
+  if (!alg || !alg.trim()) return [];
+  if (puzzleId === 'square1') {
+    return alg.match(/\/|\(\s*-?\d+\s*,\s*-?\d+\s*\)/g) || alg.trim().split(/\s+/);
+  }
+  return alg
+    .replace(/[()[\]{}]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): TokenExplanation {
+  const t = token.trim();
+
+  if (puzzleId === 'square1') {
+    if (t === '/') {
+      return {
+        token: t,
+        title: 'Chém lát phải 180° (Slice /)',
+        detail: 'Xoay nửa bên phải của khối Square-1 đúng 180° qua đường cắt chéo.',
+      };
+    }
+    const m = t.match(/^\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)$/);
+    if (m) {
+      const u = parseInt(m[1], 10);
+      const d = parseInt(m[2], 10);
+      const fmt = (val: number, layer: string) =>
+        val === 0
+          ? `${layer} giữ nguyên`
+          : `${layer} xoay ${Math.abs(val) * 30}° (${Math.abs(val)} nấc) ${val > 0 ? 'thuận' : 'ngược'} kim`;
+      return {
+        token: t,
+        title: `Xoay Tầng Trên ${u} • Tầng Dưới ${d}`,
+        detail: `${fmt(u, 'Tầng trên U')}; ${fmt(d, 'Tầng dưới D')}.`,
+      };
+    }
+  }
+
+  if (puzzleId === 'clock') {
+    if (t === 'y2') {
+      return {
+        token: t,
+        title: 'Lật sang mặt đối diện (y2)',
+        detail: 'Quay đồng hồ 180° theo trục đứng (giữ đỉnh 12 giờ luôn ở phía trên).',
+      };
+    }
+    const cm = t.match(/^(ALL|UR|DR|DL|UL|U|R|D|L)(\d+)([+-])$/);
+    if (cm) {
+      const pinName = CLOCK_PIN_VI[cm[1]] || cm[1];
+      const hours = cm[2];
+      const dir = cm[3] === '+' ? 'thuận chiều kim đồng hồ (+)' : 'ngược chiều kim đồng hồ (-)';
+      return {
+        token: t,
+        title: `${pinName} • ${hours} giờ ${cm[3]}`,
+        detail: `Nâng ${pinName} lên rồi xoay bánh răng góc tương ứng ${hours} nấc giờ ${dir}.`,
+      };
+    }
+  }
+
+  if (t.endsWith('++') || t.endsWith('--')) {
+    const face = t.slice(0, -2);
+    const dir = t.endsWith('++') ? 'thuận kim 144° (2 nấc lớn)' : 'ngược kim 144° (2 nấc lớn)';
+    return {
+      token: t,
+      title: `Xoay Khối Rộng ${face} (Pochmann)`,
+      detail: `Giữ cố định đỉnh Trái-Trên (UFL), xoay cả cụm mặt ${face} ${dir}.`,
+    };
+  }
+
+  if (puzzleId === 'pyraminx' && /^[urlb]'?$/.test(t)) {
+    const base = t[0].toUpperCase();
+    const isPrime = t.endsWith("'");
+    return {
+      token: t,
+      title: `Đỉnh Nhỏ (Tip) ${base}${isPrime ? "'" : ''}`,
+      detail: `Chỉ xoay phần chóp đỉnh nhỏ ${FACE_VI[base] || base} 120° ${isPrime ? 'ngược' : 'thuận'} chiều kim đồng hồ.`,
+    };
+  }
+
+  const rotM = t.match(/^([xyz])(2'?|')?$/);
+  if (rotM) {
+    const axis = rotM[1];
+    const mod = rotM[2] || '';
+    const axisDesc: Record<string, string> = {
+      x: 'lật toàn khối theo trục R (mặt Trước lên Trên)',
+      y: 'xoay ngang toàn khối theo trục U (nhìn sang phải/trái)',
+      z: 'nghiêng toàn khối theo trục F',
+    };
+    const dirText = mod.startsWith('2')
+      ? '180° (nửa vòng)'
+      : mod === "'"
+      ? '90° ngược chiều chuẩn'
+      : '90° thuận chiều chuẩn';
+    return {
+      token: t,
+      title: `Xoay toàn khối ${t}`,
+      detail: `${axisDesc[axis]} — góc ${dirText}.`,
+    };
+  }
+
+  const sliceM = t.match(/^([MES])(2'?|')?$/);
+  if (sliceM) {
+    const sl = sliceM[1];
+    const mod = sliceM[2] || '';
+    const sliceDesc: Record<string, string> = {
+      M: 'Tầng giữa dọc (giữa L & R, chiều thuận cùng chiều L)',
+      E: 'Tầng giữa ngang (giữa U & D, chiều thuận cùng chiều D)',
+      S: 'Tầng giữa đứng (giữa F & B, chiều thuận cùng chiều F)',
+    };
+    const dirText = mod.startsWith('2')
+      ? '180°'
+      : mod === "'"
+      ? '90° ngược chiều chuẩn'
+      : '90° thuận chiều chuẩn';
+    return {
+      token: t,
+      title: `Tầng Giữa ${t}`,
+      detail: `${sliceDesc[sl]} — xoay ${dirText}.`,
+    };
+  }
+
+  const innerM = t.match(/^(\d)([RLUDFB])(w)?(2'?|')?$/);
+  if (innerM) {
+    const depth = innerM[1];
+    const face = innerM[2];
+    const isWide = Boolean(innerM[3]) || puzzleId === 'master_tetraminx';
+    const mod = innerM[4] || '';
+    const angle =
+      puzzleId === 'master_tetraminx'
+        ? mod === "'"
+          ? '120° ngược kim'
+          : '120° thuận kim'
+        : mod.startsWith('2')
+        ? '180°'
+        : mod === "'"
+        ? '90° ngược chiều kim đồng hồ'
+        : '90° thuận chiều kim đồng hồ';
+    return {
+      token: t,
+      title: isWide
+        ? `Xoay ${depth} Tầng ${FACE_VI[face] || face}`
+        : `Lát Trong Số ${depth} (${FACE_VI[face] || face})`,
+      detail: isWide
+        ? `Kẹp đồng thời ${depth} tầng từ ${FACE_VI[face] || face} xoay ${angle}.`
+        : `Chỉ xoay riêng lát trong thứ ${depth} tính từ ${FACE_VI[face] || face} góc ${angle}.`,
+    };
+  }
+
+  const wideM = t.match(/^([RLUDFB]w|[rludfb])(2'?|')?$/);
+  if (wideM) {
+    const face = wideM[1][0].toUpperCase();
+    const mod = wideM[2] || '';
+    const angle = mod.startsWith('2')
+      ? '180°'
+      : mod === "'"
+      ? '90° ngược chiều kim đồng hồ'
+      : '90° thuận chiều kim đồng hồ';
+    return {
+      token: t,
+      title: `Xoay 2 Tầng (Wide) ${FACE_VI[face] || face}`,
+      detail: `Kẹp cả 2 tầng phía ${FACE_VI[face] || face} xoay cùng lúc ${angle}.`,
+    };
+  }
+
+  const stdM = t.match(/^(FR|FL|BR|BL|DR|DL|[RLUDFB])(2'?|')?$/);
+  if (stdM) {
+    const face = stdM[1];
+    const mod = stdM[2] || '';
+    const isPentagon = puzzleId === 'megaminx' || puzzleId === 'kilominx';
+    const isTriangle =
+      puzzleId === 'pyraminx' ||
+      puzzleId === 'skewb' ||
+      puzzleId === 'fto' ||
+      puzzleId === 'redi_cube' ||
+      puzzleId === 'master_tetraminx';
+
+    let angle = '';
+    if (isPentagon) {
+      angle =
+        mod === "2'"
+          ? '144° (2 nấc ngược kim)'
+          : mod === '2'
+          ? '144° (2 nấc thuận kim)'
+          : mod === "'"
+          ? '72° ngược chiều kim đồng hồ'
+          : '72° thuận chiều kim đồng hồ';
+    } else if (isTriangle) {
+      angle = mod === "'" ? '120° ngược chiều kim đồng hồ' : '120° thuận chiều kim đồng hồ';
+    } else {
+      angle = mod.startsWith('2')
+        ? '180° (nửa vòng)'
+        : mod === "'"
+        ? '90° ngược chiều kim đồng hồ'
+        : '90° thuận chiều kim đồng hồ';
+    }
+
+    return {
+      token: t,
+      title: `${FACE_VI[face] || `Mặt ${face}`} (${t})`,
+      detail: `Nhìn thẳng vào ${FACE_VI[face] || `mặt ${face}`}, xoay ${angle}.`,
+    };
+  }
+
+  return {
+    token: t,
+    title: `Bước xoay ${t}`,
+    detail: 'Thực hiện bước xoay theo chuẩn ký hiệu WCA của khối hiện tại.',
+  };
+}

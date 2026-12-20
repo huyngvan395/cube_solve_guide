@@ -1,0 +1,162 @@
+import type { PuzzleCatalogItem } from '../../types/cubes';
+import { createCase } from './helpers';
+
+export const CLOCK: PuzzleCatalogItem = {
+  id: 'clock',
+  name: "Rubik's Clock (Đồng Hồ WCA)",
+  shortName: 'Clock',
+  vietnameseTitle: 'Đồng Hồ 18 Mặt Kim & 4 Chốt Pin',
+  category: 'wca_variant',
+  wcaCode: 'clock',
+  isWcaOfficial: true,
+  piecesSummary: '9 mặt kim trước • 9 mặt kim sau • 4 chốt Pin (UL, UR, DL, DR) • 4 bánh răng góc',
+  primaryMethod: 'Flip Method (Cơ bản — 6 Bước) • No-Flip / 7-Simul (Tốc độ Sub-6s)',
+  beginnerMethod: 'Flip Method: Chữ Thập Mặt Trước → Lật y2 → Chữ Thập Sau → 4 Kim Góc',
+  speedMethod: '7-Simul / No-Flip: Ghi nhớ hiệu góc trong Inspection & xoay đồng thời 2 tay',
+  targetBenchmark: 'Sub-10.0s',
+  targetSeconds: 10.0,
+  hasParity: false,
+  parityNote: 'Không có Parity (hệ phương trình tuyến tính modulo 12)',
+  defaultVisualization: '2D',
+  shortSummary:
+    'Đủ 10 tình huống & bước giải chuẩn: Sơ đồ 9 Pin, Flip Method 6 bước + kỹ thuật No-Flip / 7-Simul.',
+  description:
+    "Rubik's Clock là bộ môn cơ khí độc nhất của WCA: không có màu sắc mà gồm 18 mặt đồng hồ nhỏ (9 mặt trước + 9 mặt sau) và 4 chốt Pin (UL, UR, DL, DR). Khi 1 chốt Pin NỔI LÊN, bánh răng của nó sẽ kéo toàn bộ các mặt kim kề quanh các chốt đang nổi cùng xoay. Mục tiêu là đưa toàn bộ 18 kim về thẳng đứng 12 giờ!",
+  roadmap: [
+    {
+      phase: 'Bước 1',
+      level: 'beginner',
+      title: 'Hiểu Sơ Đồ 4 Chốt Pin & Ký Hiệu WCA',
+      summary: 'Nắm vững 9 tổ hợp Pin (UR, DR, DL, UL, U, R, D, L, ALL) và quy tắc xoay +/- theo giờ.',
+    },
+    {
+      phase: 'Bước 2',
+      level: 'beginner',
+      title: 'Flip Method Chuẩn (6 Bước)',
+      summary: 'Đồng bộ Chữ Thập mặt trước về 12h → lật y2 → giải Chữ Thập mặt sau → khớp 4 kim góc.',
+    },
+    {
+      phase: 'Bước 3',
+      level: 'speed',
+      title: 'Tối Ưu Tốc Độ (No-Flip / 7-Simul)',
+      summary: 'Xoay đồng thời 2 bánh răng trên-dưới bằng 2 tay không cần lật đồng hồ để phá mốc Sub-6s!',
+    },
+  ],
+  splitPhases: [
+    { name: '1. Chữ Thập Mặt Trước', targetRatio: 0.42 },
+    { name: '2. Lật y2: Sau & 4 Góc', targetRatio: 0.58 },
+  ],
+  movePad: [
+    { label: '4 Chốt Góc Đơn', moves: ['UR1+', 'UR1-', 'DR1+', 'DR1-', 'DL1+', 'DL1-', 'UL1+', 'UL1-'] },
+    { label: 'Cặp Chốt & Lật y2', moves: ['U1+', 'U1-', 'R1+', 'R1-', 'D1+', 'D1-', 'L1+', 'L1-', 'ALL1+', 'ALL1-', 'y2'] },
+  ],
+  cases: [
+    // =========================================================================
+    // CƠ BẢN: FLIP METHOD CHUẨN (6 BƯỚC & SƠ ĐỒ PIN)
+    // =========================================================================
+    createCase('clock', {
+      id: 'clock-beg-01-pins',
+      name: 'Bước 1 - Quy Tắc 4 Chốt Pin Đơn (UR, DR, DL, UL)',
+      level: 'beginner',
+      group: 'Sơ Đồ Pin',
+      algorithm: 'UR2+ DR3- DL1+ UL4-',
+      recognition: 'Khi chỉ 1 Pin góc NỔI LÊN (ví dụ UR), xoay bánh răng UR sẽ quay khối 2x2 góc trên-phải (gồm cả Tâm).',
+      tips: '4 ký hiệu Pin đơn: UL (Trên-Trái), UR (Trên-Phải), DL (Dưới-Trái), DR (Dưới-Phải). Dấu + là thuận kim, - là ngược kim.',
+      visual: { kind: 'clock-pins', pinsUp: [false, true, false, false], activeDials: [1, 2, 4, 5], label: '1 PIN' },
+    }),
+    createCase('clock', {
+      id: 'clock-beg-02-pair-pins',
+      name: 'Bước 2 - Ký Hiệu Cặp Pin (U, R, D, L & ALL)',
+      level: 'beginner',
+      group: 'Sơ Đồ Pin',
+      algorithm: 'U2+ R3- D1+ L2- ALL3+',
+      recognition: 'U = nâng 2 Pin trên (UL+UR), R = 2 Pin phải, D = 2 Pin dưới, L = 2 Pin trái, ALL = cả 4 Pin đều nổi.',
+      tips: 'Xoay bánh răng thuộc 1 Pin ĐANG HẠ XUỐNG sẽ chỉ quay riêng mặt góc đó (và ảnh hưởng chữ thập mặt sau)!',
+      visual: { kind: 'clock-pins', pinsUp: [true, true, false, false], activeDials: [0, 1, 2, 3, 4, 5], label: 'PAIR' },
+    }),
+    createCase('clock', {
+      id: 'clock-beg-03-front-sync',
+      name: 'Bước 3 - Đồng Bộ Tâm Với 2 Cạnh Đỉnh & Phải (Mặt Trước)',
+      level: 'beginner',
+      group: 'Flip Method',
+      algorithm: 'UR3+ DR2- U1+',
+      recognition: 'Mặt trước chưa thẳng hàng: nâng Pin UR xoay khớp kim Tâm vào kim Đỉnh (12h), sau đó khớp tiếp kim Phải.',
+      tips: 'Quy tắc giải Chữ Thập: luôn đưa kim Tâm trùng hướng từng kim cạnh một (Tâm → Đỉnh → Phải → Dưới → Trái).',
+      visual: { kind: 'clock-pins', pinsUp: [true, true, false, true], activeDials: [1, 4, 5], label: 'SYNC' },
+    }),
+    createCase('clock', {
+      id: 'clock-beg-04-front-cross',
+      name: 'Bước 4 - Hoàn Tất Chữ Thập Mặt Trước Về 12 Giờ',
+      level: 'beginner',
+      group: 'Flip Method',
+      algorithm: 'U4+ R2- D3+ L1- ALL2+',
+      recognition: '5 kim Chữ Thập (Giữa + Trên/Dưới/Trái/Phải) đã song song nhau nhưng chưa chỉ hướng 12h.',
+      tips: 'Nâng ALL (cả 4 Pin đều lên) và xoay 1 nhịp đưa trọn vẹn cả 5 kim Chữ Thập chỉ thẳng 12 giờ!',
+      visual: { kind: 'clock-pins', pinsUp: [true, true, true, true], activeDials: [1, 3, 4, 5, 7], label: '12H' },
+    }),
+    createCase('clock', {
+      id: 'clock-beg-05-back-cross',
+      name: 'Bước 5 - Lật y2 & Giải Chữ Thập Mặt Sau',
+      level: 'beginner',
+      group: 'Flip Method',
+      algorithm: 'y2 U3- R5+ D1- L4+ ALL2-',
+      recognition: 'Lật đồng hồ y2 (trục đứng, giữ đỉnh 12h ở trên): giải Chữ Thập mặt sau y hệt mặt trước.',
+      tips: 'Vì bạn chỉ xoay các bánh răng có Pin NỔI LÊN ở mặt sau, Chữ Thập mặt trước được bảo toàn 100%!',
+      visual: { kind: 'clock-pins', pinsUp: [true, true, true, true], activeDials: [1, 3, 4, 5, 7], isBack: true, label: 'BACK' },
+    }),
+    createCase('clock', {
+      id: 'clock-beg-06-corners',
+      name: 'Bước 6 - Khớp Nốt 4 Kim Góc & Kiểm Tra Nhanh 12h',
+      level: 'beginner',
+      group: 'Flip Method',
+      algorithm: 'UR4+ DR2- DL3+ UL5- ALL1+',
+      recognition: 'Cả 2 Chữ Thập đã đúng 12h, chỉ còn 4 kim góc (UL, UR, DL, DR) chưa chỉ 12 giờ.',
+      tips: 'Hạ LẦN LƯỢT từng Pin góc xuống (3 Pin kia nổi lên), xoay Chữ Thập trùng với góc đó, làm đủ 4 góc rồi ALL về 12h!',
+      visual: { kind: 'clock-pins', pinsUp: [false, true, true, true], activeDials: [0, 2, 6, 8], isBack: true, label: '4 COR' },
+    }),
+
+    // =========================================================================
+    // TỐC ĐỘ: NO-FLIP & 7-SIMUL INTRO (4 CASES)
+    // =========================================================================
+    createCase('clock', {
+      id: 'clock-spd-01-simul-pair',
+      name: 'Speed 1 - Xoay Đồng Thời 2 Tay (Simul U + D)',
+      level: 'speed',
+      group: 'No-Flip / Simul',
+      algorithm: 'U3+ D2- R1+ L4-',
+      recognition: 'Trong pha Chữ Thập, dùng tay Trái xoay bánh răng trên và tay Phải xoay bánh răng dưới cùng lúc!',
+      tips: 'Khi 2 Pin trên (U) nổi và 2 Pin dưới (D) hạ: xoay bánh răng trên và bánh răng dưới hoàn toàn độc lập với nhau!',
+      visual: { kind: 'clock-pins', pinsUp: [true, true, false, false], activeDials: [0, 1, 2, 6, 7, 8], label: 'SIMUL' },
+    }),
+    createCase('clock', {
+      id: 'clock-spd-02-diag-pin',
+      name: 'Speed 2 - Xử Lý Pin Chéo (Diagonal Slash)',
+      level: 'speed',
+      group: 'No-Flip / Simul',
+      algorithm: 'UR2+ DL2- UL3+ DR3-',
+      recognition: 'Nâng 2 Pin chéo nhau (UR + DL) giúp điều khiển đồng thời cả 2 góc đối xứng chỉ trong 1 lượt bấm Pin.',
+      tips: 'Kỹ thuật cốt lõi của hệ Tommy 7-Simul để giải Clock không cần lật y2!',
+      visual: { kind: 'clock-pins', pinsUp: [false, true, true, false], activeDials: [1, 2, 4, 6, 7], label: 'DIAG' },
+    }),
+    createCase('clock', {
+      id: 'clock-spd-03-corner-skip',
+      name: 'Speed 3 - Rút Gọn Bấm Pin Góc (3-Pin Flow)',
+      level: 'speed',
+      group: 'No-Flip / Simul',
+      algorithm: 'UR3+ DR4- DL2+ UL1- ALL2+',
+      recognition: 'Khi 1 kim góc đã sẵn ở 12h hoặc trùng hướng kim Tâm, bỏ qua lượt hạ Pin góc đó để tiết kiệm 0.8s!',
+      tips: 'Luôn liếc 4 góc ngay trong lúc xoay bước ALL cuối của Chữ Thập mặt sau để chọn thứ tự góc tối ưu.',
+      visual: { kind: 'clock-pins', pinsUp: [true, false, true, true], activeDials: [0, 2, 6, 8], label: 'SKIP' },
+    }),
+    createCase('clock', {
+      id: 'clock-spd-04-full-check',
+      name: 'Speed 4 - Bài Tập Chuỗi Toàn Phần (Full Solve Drill)',
+      level: 'speed',
+      group: 'No-Flip / Simul',
+      algorithm: 'UR2+ DR4- DL1+ UL3- U5+ R2- D6+ L0+ ALL3- y2 U1+ R4- D2+ L5- ALL1+',
+      recognition: 'Mẫu giải toàn phần 14 nhịp chuẩn WCA kết hợp cả mặt trước, lật y2 và hoàn tất mặt sau.',
+      tips: 'Luyện bấm Pin dứt khoát bằng ngón cái và ngón trỏ đồng thời để chạm mốc Sub-10s rồi Sub-7s!',
+      visual: { kind: 'clock-pins', pinsUp: [true, true, true, true], activeDials: [0, 1, 2, 3, 4, 5, 6, 7, 8], label: 'FULL' },
+    }),
+  ],
+};

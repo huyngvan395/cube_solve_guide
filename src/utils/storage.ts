@@ -45,11 +45,16 @@ export function getStoredLearningMap(): Record<string, LearningState> {
   }
 }
 
+export const LEARNING_UPDATED_EVENT = 'cube_learning_map_updated';
+
 export function saveCaseLearningState(caseKey: string, state: LearningState): Record<string, LearningState> {
   try {
     const existing = getStoredLearningMap();
     existing[caseKey] = state;
     localStorage.setItem(LEARNING_KEY, JSON.stringify(existing));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(LEARNING_UPDATED_EVENT, { detail: existing }));
+    }
     return existing;
   } catch (e) {
     console.error('Failed to save learning state', e);
