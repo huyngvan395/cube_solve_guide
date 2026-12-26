@@ -47,6 +47,12 @@ async function addSquare1Turn(player: TwistyPlayer, turn: string) {
   player.play();
 }
 
+/** Moves played so far. `started` is one more than `finished` while a move is turning. */
+export interface LeafProgress {
+  started: number;
+  finished: number;
+}
+
 export interface Rubik3DViewerProps {
   puzzle?: SupportedPuzzleId;
   visualization?: VisualizationFormat | 'auto';
@@ -66,7 +72,7 @@ export interface Rubik3DViewerProps {
   playMode?: 'jumpToEnd' | 'play' | 'jumpToStart'; // Control playhead behavior
   jumpToEndOnAlgChange?: boolean; // When true, fast-forwards playhead to end of alg
   onPlayingChange?: (playing: boolean) => void; // Fires when playback starts, pauses or reaches the end
-  onLeafChange?: (startedLeaves: number) => void; // Number of moves started so far (0 = setup state)
+  onLeafChange?: (progress: LeafProgress) => void;
   onAlgChange?: (alg: string) => void; // Fires when moves are added on the cube itself (drag, click, addMove)
 }
 
@@ -180,26 +186,36 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
         const stopModel = OWN_MODELS[puzzle]?.(player);
 
         // The player owns the playhead, so UI state is derived from its model instead of guessed timers.
-        const { playingInfo, currentLeavesSimplified, alg: algProp } = player.experimentalModel;
+        const { playingInfo, currentMoveInfo, alg: algProp } = player.experimentalModel;
         const handlePlaying = (info: { playing: boolean }) =>
           callbacksRef.current.onPlayingChange?.(info.playing);
+        let progress: LeafProgress = { started: 0, finished: 0 };
+        // Fires on every frame, so only report changes
         const handleLeaves = (info: {
           patternIndex: number;
+          currentMoves: { fraction: number }[];
           movesFinishing: unknown[];
           movesFinished: unknown[];
-        }) =>
-          callbacksRef.current.onLeafChange?.(
-            info.patternIndex + info.movesFinishing.length + info.movesFinished.length
-          );
+        }) => {
+          const turning = info.currentMoves.filter(({ fraction }) => fraction > 0).length;
+          // The 0 in a Square-1 "(3, 0)" is a move without duration: its fraction is NaN
+          const empty = info.currentMoves.filter(({ fraction }) => Number.isNaN(fraction)).length;
+          const finished =
+            info.patternIndex + info.movesFinishing.length + info.movesFinished.length + empty;
+          const started = finished + turning;
+          if (started === progress.started && finished === progress.finished) return;
+          progress = { started, finished };
+          callbacksRef.current.onLeafChange?.(progress);
+        };
         const handleAlg = (value: { alg: { toString(): string } }) =>
           callbacksRef.current.onAlgChange?.(value.alg.toString());
         playingInfo.addFreshListener(handlePlaying);
-        currentLeavesSimplified.addFreshListener(handleLeaves);
+        currentMoveInfo.addFreshListener(handleLeaves);
         algProp.addFreshListener(handleAlg);
         detachListeners = () => {
           stopModel?.();
           playingInfo.removeFreshListener(handlePlaying);
-          currentLeavesSimplified.removeFreshListener(handleLeaves);
+          currentMoveInfo.removeFreshListener(handleLeaves);
           algProp.removeFreshListener(handleAlg);
         };
 

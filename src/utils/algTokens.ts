@@ -22,11 +22,13 @@ export function tokenIndexForLeaf(
   tokens: string[],
   startedLeaves: number
 ): number {
-  if (startedLeaves <= 0) return -1;
-  let sum = 0;
-  for (let i = 0; i < tokens.length; i++) {
-    sum += leavesInToken(puzzleId, tokens[i]);
-    if (startedLeaves <= sum) return i;
-  }
-  return tokens.length - 1;
+  let active = -1;
+  let before = 0;
+  tokens.forEach((token, i) => {
+    // The first move of "(0, 3)" takes no time, so it already counts before the pair starts
+    const skipped = puzzleId === 'square1' && /^\(\s*-?0\s*,/.test(token) ? 1 : 0;
+    if (startedLeaves > before + skipped) active = i;
+    before += leavesInToken(puzzleId, token);
+  });
+  return active;
 }

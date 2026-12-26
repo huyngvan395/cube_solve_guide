@@ -59,12 +59,14 @@ const AlgPlayerInner: FC<AlgPlayerProps> = ({
 }) => {
   const viewerRef = useRef<Rubik3DViewerHandle | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [leaf, setLeaf] = useState(0);
+  const [progress, setProgress] = useState({ started: 0, finished: 0 });
   const [speed, setSpeed] = useState(readSpeed);
 
   const tokens = tokenizeAlgorithm(puzzle, alg);
-  const activeToken = tokenIndexForLeaf(puzzle, tokens, leaf);
-  const atEnd = tokens.length > 0 && activeToken >= tokens.length - 1;
+  const activeToken = tokenIndexForLeaf(puzzle, tokens, progress.started);
+  const isFinished = (idx: number) =>
+    progress.finished >= leavesBeforeToken(puzzle, tokens, idx + 1);
+  const atEnd = tokens.length > 0 && isFinished(tokens.length - 1);
 
   const seekToken = (idx: number) =>
     viewerRef.current?.jumpToLeaf(leavesBeforeToken(puzzle, tokens, idx + 1));
@@ -85,7 +87,7 @@ const AlgPlayerInner: FC<AlgPlayerProps> = ({
         cameraLongitude={cameraLongitude}
         blindMode={blindMode}
         onPlayingChange={setPlaying}
-        onLeafChange={setLeaf}
+        onLeafChange={setProgress}
         className={`w-full rounded-xl bg-page ${stageClassName}`}
       />
 
@@ -109,7 +111,7 @@ const AlgPlayerInner: FC<AlgPlayerProps> = ({
                   viewerRef.current?.pause();
                   viewerRef.current?.jumpToStart();
                 }}
-                disabled={leaf === 0}
+                disabled={activeToken < 0}
                 aria-label="Về thế ban đầu"
                 title="Về thế ban đầu"
                 className="btn btn-icon btn-secondary"
@@ -119,7 +121,7 @@ const AlgPlayerInner: FC<AlgPlayerProps> = ({
               <button
                 type="button"
                 onClick={() => seekToken(activeToken - 1)}
-                disabled={leaf === 0}
+                disabled={activeToken < 0}
                 aria-label="Lùi một bước"
                 title="Lùi một bước"
                 className="btn btn-icon btn-secondary"
@@ -129,7 +131,7 @@ const AlgPlayerInner: FC<AlgPlayerProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  if (puzzle === 'square1') seekToken(activeToken + 1);
+                  if (puzzle === 'square1') seekToken(isFinished(activeToken) ? activeToken + 1 : activeToken);
                   else viewerRef.current?.stepForward();
                 }}
                 disabled={atEnd}
