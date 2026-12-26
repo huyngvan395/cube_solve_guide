@@ -63,7 +63,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "R' L R L'",
       recognition: '3 cụm Triple quanh mặt U cần đi vòng: góc trước → góc sau-trái → góc sau-phải → góc trước; góc trước và góc sau-phải đang quay màu đỉnh ra mặt bên.',
       tips: 'S giữ nguyên mọi tâm lục giác, chỉ chuyển 3 cụm Triple quanh mặt U và lật hai cụm. Đây là viên gạch của cả nhóm PF và TL.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 0, tag: 'S' },
+      visual: { kind: 'fto-case', faces: ['XuXuFFuuU', 'llllLlllB', 'rrrrRrrrB', 'bbbbRbbbL', 'UfUffffff', 'YxYxxxxxx', 'UyUyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-trig-h',
@@ -73,7 +73,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "R B' R' B",
       recognition: '3 cụm Triple quanh mặt U cần đi vòng: góc trước → góc sau-phải → góc sau-trái → góc trước; góc trước và góc sau-phải đang quay màu đỉnh ra mặt bên.',
       tips: 'Cùng hai góc bị lật như S nhưng vòng xoay ngược chiều: so màu mặt bên để phân biệt hai thế.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 1, tag: 'H' },
+      visual: { kind: 'fto-case', faces: ['YuYuXXuuU', 'llllBlllR', 'rrrrLrrrR', 'bbbbLbbbB', 'UfUffffff', 'FxFxxxxxx', 'UyUyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-trig-s-inv',
@@ -83,7 +83,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "L R' L' R",
       recognition: '3 cụm Triple quanh mặt U cần đi vòng: góc trước → góc sau-phải → góc sau-trái → góc trước; góc trước và góc sau-trái đang quay màu đỉnh ra mặt bên.',
       tips: 'Hoàn tác S. Trên FTO, S⁻¹ và H là hai công thức khác nhau.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 2, tag: 'S⁻¹' },
+      visual: { kind: 'fto-case', faces: ['YuYuUuuFF', 'llllBlllL', 'rrrrBrrrR', 'bbbbRbbbL', 'UfUffffff', 'UxUxxxxxx', 'XyXyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-trig-h-inv',
@@ -93,7 +93,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "B' R B R'",
       recognition: '3 cụm Triple quanh mặt U cần đi vòng: góc trước → góc sau-trái → góc sau-phải → góc trước; góc sau-trái và góc sau-phải đang quay màu đỉnh ra mặt bên.',
       tips: 'Hoàn tác H. Thuộc cả bốn trigger thì ít phải xoay khối ở nhóm PF.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 3, tag: 'H⁻¹' },
+      visual: { kind: 'fto-case', faces: ['UuuuFFuYY', 'llllBlllR', 'rrrrRrrrL', 'bbbbBbbbL', 'XfXffffff', 'UxUxxxxxx', 'UyUyyyyyy'] },
     }),
 
     // =========================================================================
@@ -107,7 +107,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "R U R'",
       recognition: 'Hai tâm đang ghép là U và F, mỗi mặt đã đúng 2 cạnh và 2 tam giác. Viên nhầm trên mặt U: cạnh giáp mặt B, tam giác sát góc sau-trái. Viên nhầm trên mặt F: cạnh giáp mặt R, tam giác sát góc dưới bên phải.',
       tips: "R mở khe, U đưa cạnh và tam giác còn thiếu vào, R' trả lại. Ở bước này các góc và tam giác của Triple chưa cần đúng.",
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 4, tag: 'CTR 1' },
+      visual: { kind: 'fto-case', faces: ['YuuUuuFFF', 'llllRBBBL', 'LrLLrrrLD', 'bbbbRRRRb', 'FffUfffUU', 'Uxxxxxxxx', 'yyyyXyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-ctr-insert-rev',
@@ -117,7 +117,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "R U' R'",
       recognition: 'Hai tâm đang ghép là U và F, mỗi mặt đã đúng 2 cạnh và 2 tam giác. Viên nhầm trên mặt U: cạnh giáp mặt L, tam giác sát góc sau-trái. Viên nhầm trên mặt F: cạnh giáp mặt R, tam giác sát góc trước.',
       tips: 'Giống Center 1 nhưng U đi chiều ngược lại. Nhìn vị trí tam giác nhầm trên mặt F để chọn chiều.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 5, tag: 'CTR 2' },
+      visual: { kind: 'fto-case', faces: ['XuuFuuUFF', 'llllLRRRR', 'LrBBrrrBB', 'bbbbDLLLb', 'UfUUffffF', 'Yxxxxxxxx', 'yyyyUyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-ctr-false-insert',
@@ -127,7 +127,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "U R U' R' U' R U R'",
       recognition: 'Hai tâm đang ghép là U và F, mỗi mặt đã đúng 2 cạnh và 2 tam giác. Viên nhầm trên mặt U: cạnh giáp mặt B, tam giác sát góc sau-trái. Viên nhầm trên mặt F: cạnh giáp mặt R, tam giác sát góc trước.',
       tips: 'Dùng khi cạnh và tam giác đã đứng cạnh nhau nhưng chèn thẳng sẽ tách chúng ra.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 0, tag: 'CTR 3' },
+      visual: { kind: 'fto-case', faces: ['UUuUFuFFF', 'llllBRRlL', 'RrBBDrLLL', 'bbbbRRRbR', 'XfUUffffY', 'Uxxxxxxxx', 'YyyyUyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-lbt-insert',
@@ -137,7 +137,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "L R L' R'",
       recognition: 'Bốn tâm và hai Triple đáy đã xong. Triple đáy cuối đã ghép đủ góc và hai tam giác, đang nằm ở góc trước trên mặt U, khe trống nằm ở góc dưới bên phải.',
       tips: "L đưa khe ra, R ghép Triple vào, L' và R' trả lại. Sau bước này chỉ còn 3 Triple quanh mặt U.",
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 1, tag: 'LBT' },
+      visual: { kind: 'fto-case', faces: ['FuFuuuuFF', 'llllDlllL', 'BrrrrrrrR', 'bbbbRbbbb', 'YfYffffXX', 'UxUxxxxxx', 'yyyyUUyyy'] },
     }),
 
     // =========================================================================
@@ -151,7 +151,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "U' R' L R L' U R' L R L'",
       recognition: 'Góc trước và góc sau-phải quay màu đỉnh ra mặt bên. Trên mặt U có 2 tam giác màu bên, nằm sát góc sau-trái và góc sau-phải; đổi lại, tam giác màu đỉnh nằm ở mặt BL và BR.',
       tips: "U' · S · U · S (10 bước). Xong là cả 3 góc đã cặp đúng hai tam giác và cùng hướng màu đỉnh lên.",
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 2, tag: 'PF 1' },
+      visual: { kind: 'fto-case', faces: ['YuuuXXuYU', 'llllBlllR', 'rrrrLrrrR', 'bbbbLbbbB', 'Uffffffff', 'FxUxxxxxx', 'UyUyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-pf-02',
@@ -161,7 +161,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "U R' L R L' U' R' L R L'",
       recognition: 'Cả ba góc đều hướng màu đỉnh lên trên. Trên mặt U có 1 tam giác màu bên, nằm sát góc sau-phải; đổi lại, tam giác màu đỉnh nằm ở mặt BL.',
       tips: "U · S · U' · S (10 bước). Xong là cả 3 góc đã cặp đúng hai tam giác và cùng hướng màu đỉnh lên.",
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 3, tag: 'PF 2' },
+      visual: { kind: 'fto-case', faces: ['UuuuUYuuU', 'llllRlllR', 'rrrrBrrrB', 'bbbbLbbbL', 'YfXffffff', 'FxUxxxxxx', 'XyFyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-pf-03',
@@ -171,7 +171,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "U' L R' L' R U R' L R L'",
       recognition: 'Góc trước và góc sau-phải quay màu đỉnh ra mặt bên. Trên mặt U có 1 tam giác màu bên, nằm sát góc trước; đổi lại, tam giác màu đỉnh nằm ở mặt BL.',
       tips: "U' · S⁻¹ · U · S (10 bước). Xong là cả 3 góc đã cặp đúng hai tam giác và cùng hướng màu đỉnh lên.",
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 4, tag: 'PF 3' },
+      visual: { kind: 'fto-case', faces: ['FuFuYuuuu', 'llllRllll', 'rrrrBrrrL', 'bbbbbbbbR', 'UfXffffff', 'xxUxxxxxx', 'Uyyyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-pf-04',
@@ -181,7 +181,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "U R B' R' B U' R B' R' B",
       recognition: 'Góc trước và góc sau-phải quay màu đỉnh ra mặt bên. Trên mặt U có 2 tam giác màu bên, nằm sát góc trước và góc sau-trái; đổi lại, tam giác màu đỉnh nằm ở mặt F và BL.',
       tips: "U · H · U' · H (10 bước). Xong là cả 3 góc đã cặp đúng hai tam giác và cùng hướng màu đỉnh lên.",
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 5, tag: 'PF 4' },
+      visual: { kind: 'fto-case', faces: ['XuXuFuuFU', 'llllLlllB', 'rrrrRrrrB', 'bbbbRbbbL', 'UfUffffff', 'YxUxxxxxx', 'Uyyyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-pf-05',
@@ -191,7 +191,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "U L R' L' R U' R' L R L'",
       recognition: 'Góc sau-trái và góc sau-phải quay màu đỉnh ra mặt bên. Trên mặt U có 1 tam giác màu bên, nằm sát góc sau-trái; đổi lại, tam giác màu đỉnh nằm ở mặt F.',
       tips: "U · S⁻¹ · U' · S (10 bước). Xong là cả 3 góc đã cặp đúng hai tam giác và cùng hướng màu đỉnh lên.",
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 0, tag: 'PF 5' },
+      visual: { kind: 'fto-case', faces: ['uuuuYuuXX', 'llllllllB', 'rrrrBrrrr', 'bbbbLbbbR', 'ffUffffff', 'UxFxxxxxx', 'Uyyyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-pf-06',
@@ -201,7 +201,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "U R' L R L' U R' L R L' U R' L R L'",
       recognition: 'Cả ba góc đều hướng màu đỉnh lên trên. Trên mặt U có 2 tam giác màu bên, nằm sát góc trước và góc sau-trái; đổi lại, tam giác màu đỉnh nằm ở mặt F và BL.',
       tips: 'U · S · U · S · U · S (15 bước). Xong là cả 3 góc đã cặp đúng hai tam giác và cùng hướng màu đỉnh lên.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 1, tag: 'PF 6' },
+      visual: { kind: 'fto-case', faces: ['uuYuuuuFu', 'lllllllll', 'rrrrrrrrr', 'bbbbbbbbb', 'ffUffffff', 'xxUxxxxxx', 'yyXyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-pf-07',
@@ -211,7 +211,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "U L R' L' R U R' L R L' U R' L R L'",
       recognition: 'Góc sau-trái và góc sau-phải quay màu đỉnh ra mặt bên. Trên mặt U có 1 tam giác màu bên, nằm sát góc trước; đổi lại, tam giác màu đỉnh nằm ở mặt BR.',
       tips: 'U · S⁻¹ · U · S · U · S (15 bước). Xong là cả 3 góc đã cặp đúng hai tam giác và cùng hướng màu đỉnh lên.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 2, tag: 'PF 7' },
+      visual: { kind: 'fto-case', faces: ['UuFuFuuuY', 'llllBlllR', 'rrrrRrrrL', 'bbbbBbbbL', 'XfYffffff', 'Uxxxxxxxx', 'UyUyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-pf-08',
@@ -221,7 +221,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "R B' R' B U' R' L R L' U R' L R L'",
       recognition: 'Góc sau-trái và góc sau-phải quay màu đỉnh ra mặt bên. Cả 3 tam giác trên mặt U đều đúng màu đỉnh.',
       tips: "H · U' · S · U · S (14 bước). Xong là cả 3 góc đã cặp đúng hai tam giác và cùng hướng màu đỉnh lên.",
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 3, tag: 'PF 8' },
+      visual: { kind: 'fto-case', faces: ['UuuuFuuuY', 'llllBlllR', 'rrrrRrrrL', 'bbbbBbbbL', 'XfXffffff', 'UxFxxxxxx', 'Uyyyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-pf-09',
@@ -231,7 +231,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "U' L R' L' R U' R' L R L' U' R' L R L'",
       recognition: 'Góc sau-trái và góc sau-phải quay màu đỉnh ra mặt bên. Cả 3 tam giác trên mặt U đều là màu bên.',
       tips: "U' · S⁻¹ · U' · S · U' · S (15 bước). Xong là cả 3 góc đã cặp đúng hai tam giác và cùng hướng màu đỉnh lên.",
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 4, tag: 'PF 9' },
+      visual: { kind: 'fto-case', faces: ['UuYuFXuFY', 'llllBlllR', 'rrrrRrrrL', 'bbbbBbbbL', 'XfUffffff', 'UxUxxxxxx', 'UyUyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-pf-10',
@@ -241,7 +241,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "U' R' L R L' U' L R' L' R U R' L R L' U R' L R L'",
       recognition: 'Cả ba góc đều hướng màu đỉnh lên trên. Cả 3 tam giác trên mặt U đều là màu bên.',
       tips: "U' · S · U' · S⁻¹ · U · S · U · S (20 bước). Xong là cả 3 góc đã cặp đúng hai tam giác và cùng hướng màu đỉnh lên.",
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 5, tag: 'PF 10' },
+      visual: { kind: 'fto-case', faces: ['UuYuUFuXU', 'llllRlllR', 'rrrrBrrrB', 'bbbbLbbbL', 'YfUffffff', 'FxUxxxxxx', 'XyUyyyyyy'] },
     }),
 
     // =========================================================================
@@ -255,7 +255,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "R B' R' B R' L R L'",
       recognition: '3 cụm Triple đã đúng chỗ; góc sau-trái và góc sau-phải đang quay màu đỉnh ra mặt bên.',
       tips: 'H rồi S. Dùng trước khi canh tâm: sau đó cả ba góc đều hướng màu đỉnh lên.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 0, tag: 'TL 1' },
+      visual: { kind: 'fto-case', faces: ['uuuuYYuXX', 'llllllllB', 'rrrrBrrrr', 'bbbbLbbbR', 'fffffffff', 'UxUxxxxxx', 'UyUyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-tl-cycle-cw',
@@ -265,7 +265,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "L R' L' R' B' R' B",
       recognition: '3 cụm Triple quanh mặt U cần đi vòng: góc trước → góc sau-trái → góc sau-phải → góc trước, cả ba đều hướng màu đỉnh lên trên.',
       tips: "S⁻¹ rồi H, hai bước R liền nhau gộp thành R' nên chỉ còn 7 bước.",
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 1, tag: 'TL 2' },
+      visual: { kind: 'fto-case', faces: ['UuuuUuuuU', 'llllBlllB', 'rrrrLrrrL', 'bbbbRbbbR', 'XfXffffff', 'YxYxxxxxx', 'FyFyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-tl-cycle-ccw',
@@ -275,7 +275,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "B' R B R L R L'",
       recognition: '3 cụm Triple quanh mặt U cần đi vòng: góc trước → góc sau-phải → góc sau-trái → góc trước, cả ba đều hướng màu đỉnh lên trên.',
       tips: 'H⁻¹ rồi S, cũng gộp còn 7 bước. Cùng với S và H là đủ 5 thế tầng trên.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 2, tag: 'TL 3' },
+      visual: { kind: 'fto-case', faces: ['UuuuUuuuU', 'llllRlllR', 'rrrrBrrrB', 'bbbbLbbbL', 'YfYffffff', 'FxFxxxxxx', 'XyXyyyyyy'] },
     }),
 
     // =========================================================================
@@ -289,7 +289,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "R 2L R L' R' 2L' R L R",
       recognition: 'Mọi góc, cạnh và tâm đã xong, chỉ còn tam giác bên dưới ba góc trên: mặt F ↔ mặt BR.',
       tips: '2L chỉ xoay lát giữa sát mặt L. Một tam giác cùng màu thứ ba cũng di chuyển nên nhìn như chỉ có hai viên đổi chỗ.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 3, tag: 'LT 1' },
+      visual: { kind: 'fto-case', faces: ['uuuuuuuuu', 'lllllllll', 'rrrrrrrrr', 'bbbbbbbbb', 'ffYffffff', 'xxxxxxxxx', 'yyFyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-lt-cycle-ccw',
@@ -299,7 +299,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "L R' L 2R' L' R L 2R L",
       recognition: 'Mọi góc, cạnh và tâm đã xong, chỉ còn tam giác bên dưới ba góc trên: mặt F → mặt BR → mặt BL → mặt F.',
       tips: '9 bước, chỉ dùng R, L và lát 2R.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 4, tag: 'LT 2' },
+      visual: { kind: 'fto-case', faces: ['uuuuuuuuu', 'lllllllll', 'rrrrrrrrr', 'bbbbbbbbb', 'ffYffffff', 'xxFxxxxxx', 'yyXyyyyyy'] },
     }),
     createCase('fto', {
       id: 'fto-lt-cycle-cw',
@@ -309,7 +309,7 @@ export const FTO: PuzzleCatalogItem = {
       algorithm: "R' L R' 2L R L' R' 2L' R'",
       recognition: 'Mọi góc, cạnh và tâm đã xong, chỉ còn tam giác bên dưới ba góc trên: mặt F → mặt BL → mặt BR → mặt F.',
       tips: 'Gương trái-phải của LT 2: đổi R và L cho nhau rồi đảo dấu.',
-      visual: { kind: 'poly-variant', shape: 'fto', variantIdx: 5, tag: 'LT 3' },
+      visual: { kind: 'fto-case', faces: ['uuuuuuuuu', 'lllllllll', 'rrrrrrrrr', 'bbbbbbbbb', 'ffXffffff', 'xxYxxxxxx', 'yyFyyyyyy'] },
     }),
   ],
 };

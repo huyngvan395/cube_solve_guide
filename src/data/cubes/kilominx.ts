@@ -83,7 +83,7 @@ export const KILOMINX: PuzzleCatalogItem = {
       algorithm: "R' FR' R FR R' FR' R FR",
       recognition: 'Phương pháp cơ bản cho người mới: giữ góc chưa đúng ở vị trí FRU, lặp 2 hoặc 4 lần để lật đúng màu đỉnh rồi xoay U sang góc tiếp theo.',
       tips: 'Không cần nhớ 16 thế CO ngay từ đầu — dùng công thức 4 bước này là giải được 100% CO!',
-      visual: { kind: 'poly-variant', shape: 'kilominx', variantIdx: 2, tag: 'BEG 3' },
+      visual: { kind: 'megaminx-ll', starEdges: [1, 1, 1, 1, 1], corners: [1, 1, 2, 1, 1] },
     }),
     createCase('kilominx', {
       id: 'kilo-beg-04-cp3-cw',

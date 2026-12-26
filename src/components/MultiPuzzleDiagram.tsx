@@ -367,6 +367,58 @@ const REDI_TOP: Pt[][] = [
 // Same outlines on the front side, which hangs below the top face
 const REDI_SIDE: Pt[][] = [0, 1, 2, 3, 4].map((i) => REDI_TOP[i].map(([x, y]): Pt => [x, y + 50]));
 
+// The colours of the 3D FTO: X = BL, Y = BR
+const FTO_FILL: Record<string, string> = {
+  U: '#f8fafc',
+  F: '#22c55e',
+  L: '#a21caf',
+  R: '#ef4444',
+  B: '#3b82f6',
+  D: '#facc15',
+  X: '#f97316',
+  Y: '#94a3b8',
+};
+
+/** The 9 stickers of a triangular face given by its [tip, left, right] corners, row by row from the tip. */
+const triangleStickers = ([tip, left, right]: Pt[]): Pt[][] => {
+  const at = (l: number, r: number): Pt => [
+    tip[0] + ((left[0] - tip[0]) * l + (right[0] - tip[0]) * r) / 3,
+    tip[1] + ((left[1] - tip[1]) * l + (right[1] - tip[1]) * r) / 3,
+  ];
+  return [0, 1, 2].flatMap((row) =>
+    Array.from({ length: 2 * row + 1 }, (_, i): Pt[] => {
+      const r = Math.floor(i / 2);
+      const l = row - r;
+      return i % 2 === 0 ? [at(l, r), at(l + 1, r), at(l, r + 1)] : [at(l, r), at(l - 1, r + 1), at(l, r + 1)];
+    })
+  );
+};
+
+const FTO_CENTRE: Pt = [60, 54.4];
+/** Turns a point counter-clockwise by thirds around the centre of U. */
+const turnFto = ([x, y]: Pt, thirds: number): Pt => {
+  const a = (thirds * 2 * Math.PI) / 3;
+  const [dx, dy] = [x - FTO_CENTRE[0], y - FTO_CENTRE[1]];
+  return [
+    FTO_CENTRE[0] + dx * Math.cos(a) + dy * Math.sin(a),
+    FTO_CENTRE[1] - dx * Math.sin(a) + dy * Math.cos(a),
+  ];
+};
+const FTO_FRONT: Pt = [60, 76.9];
+const FTO_BACK_LEFT = turnFto(FTO_FRONT, 2);
+const FTO_BACK_RIGHT = turnFto(FTO_FRONT, 1);
+const FTO_B_FACE: Pt[] = [[60, 9.4], FTO_BACK_LEFT, FTO_BACK_RIGHT];
+const FTO_F_FACE: Pt[] = [FTO_FRONT, [40.5, 110.7], [79.5, 110.7]];
+const FTO_FACES: Pt[][][] = [
+  [FTO_FRONT, FTO_BACK_RIGHT, FTO_BACK_LEFT], // U
+  FTO_B_FACE.map((p) => turnFto(p, 1)), // L
+  FTO_B_FACE.map((p) => turnFto(p, 2)), // R
+  FTO_B_FACE,
+  FTO_F_FACE,
+  FTO_F_FACE.map((p) => turnFto(p, 2)), // BL
+  FTO_F_FACE.map((p) => turnFto(p, 1)), // BR
+].map(triangleStickers);
+
 export const PuzzleCaseDiagram: FC<{
   visual: CaseVisualSpec;
   size?: number;
@@ -1076,17 +1128,24 @@ export const PuzzleCaseDiagram: FC<{
     );
   }
 
-  // EXTENDED POLYHEDRAL VARIANTS
-  if (visual.kind === 'poly-variant') {
+  // FTO seen from above U: L, R, B joined to its sides and F, BL, BR to its corners
+  if (visual.kind === 'fto-case') {
     return (
-      <div className={`relative inline-flex items-center justify-center ${className}`}>
-        <PuzzleEmblemIcon puzzleId={visual.shape} size={size} />
-        {visual.tag && (
-          <span className="absolute bottom-0.5 right-0.5 px-1 py-0.5 rounded bg-slate-950/90 border border-cyan-500/40 text-[8px] font-extrabold text-cyan-300 leading-none">
-            {visual.tag}
-          </span>
+      <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
+        {visual.faces.map((stickers, face) =>
+          FTO_FACES[face].map((points, i) => (
+            <polygon
+              key={`${face}-${i}`}
+              points={ptsToSvg(points)}
+              fill={FTO_FILL[stickers[i].toUpperCase()]}
+              fillOpacity={stickerOpacity(stickers[i])}
+              stroke="#0f172a"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+          ))
         )}
-      </div>
+      </svg>
     );
   }
 

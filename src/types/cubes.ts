@@ -93,10 +93,12 @@ export type CaseVisualSpec =
       label?: string;
     }
   | {
-      kind: 'poly-variant';
-      shape: 'fto' | 'kilominx';
-      variantIdx: number;
-      tag?: string;
+      kind: 'fto-case';
+      // Stickers of the U, L, R, B, F, BL, BR faces (D is left out), 9 triangles each: the tip first,
+      // then row by row from left to right with the tip on top. U's tip is the front corner; the tip of
+      // L, R, B points away from U and the tip of F, BL, BR touches a corner of U.
+      // Colours are U L R B F D, X = BL, Y = BR. Lowercase = the piece is solved.
+      faces: [string, string, string, string, string, string, string];
     };
 
 export interface PuzzleTrainingCase {
