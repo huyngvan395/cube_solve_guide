@@ -8,7 +8,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 1 - Runway (Dot)",
     group: "Dot",
     alg: "R U2 R2' F R F' U2 R' F R F'",
-    alternativeAlgs: ["y R U2 R2' F R F' U2 R' F R F'"],
+    alternativeAlgs: ["R U2 R2' F R F' U2 R' F R F'"],
     topGrid: [
       [0, 0, 0],
       [0, 1, 0],
@@ -21,7 +21,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 2 - Zamboni (Dot)",
     group: "Dot",
     alg: "r U r' U2 r U2 R' U2 R U' r'",
-    alternativeAlgs: ["F R U R' U' F' f R U R' U' f'"],
+    alternativeAlgs: ["y' F R U R' U' F' f R U R' U' f'"],
     topGrid: [
       [0, 0, 0],
       [0, 1, 0],
@@ -34,7 +34,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 3 - Anti-Squeegee (Dot)",
     group: "Dot",
     alg: "f R U R' U' f' U' F R U R' U' F'",
-    alternativeAlgs: ["y' r' R2 U R' U r U2 r' U M'"],
+    alternativeAlgs: ["y r' R2 U R' U r U2 r' U M'"],
     topGrid: [
       [0, 0, 0],
       [0, 1, 0],
@@ -47,7 +47,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 4 - Squeegee (Dot)",
     group: "Dot",
     alg: "f R U R' U' f' U F R U R' U' F'",
-    alternativeAlgs: ["M U' r U2 r' U' R U' R' M'"],
+    alternativeAlgs: ["y M U' r U2 r' U' R U' R' M'"],
     topGrid: [
       [0, 0, 1],
       [0, 1, 0],
@@ -99,7 +99,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 8 - Small Lightning 2",
     group: "Lightning",
     alg: "r' U' R U' R' U2 r",
-    alternativeAlgs: ["R U2 R' U2 R' F R F'"],
+    alternativeAlgs: ["y2 R U2 R' U2 R' F R F'"],
     topGrid: [
       [1, 0, 0],
       [1, 1, 0],
@@ -112,7 +112,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 9 - Kites (Fish Shape)",
     group: "Fish",
     alg: "R U R' U' R' F R2 U R' U' F'",
-    alternativeAlgs: ["y' R' U' R y' x' R U' R' F R U R' x"],
+    alternativeAlgs: ["R' U' R y' x' R U' R' F R U R' x"],
     topGrid: [
       [0, 1, 0],
       [1, 1, 0],
@@ -125,7 +125,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 10 - Anti-Kites (Fish Shape)",
     group: "Fish",
     alg: "R U R' U R' F R F' R U2 R'",
-    alternativeAlgs: ["y2 R' F R U R' U' F' R U' R' U2 R"],
+    alternativeAlgs: ["R U R' y R' F R U' R' F' R"],
     topGrid: [
       [0, 0, 1],
       [1, 1, 0],
@@ -151,7 +151,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 12 - Up Dog (Lightning)",
     group: "Lightning",
     alg: "M' R' U' R U' R' U2 R U' R r'",
-    alternativeAlgs: ["F R U R' U' F' U F R U R' U' F'"],
+    alternativeAlgs: ["y F R U R' U' F' U F R U R' U' F'"],
     topGrid: [
       [1, 1, 0],
       [0, 1, 1],
@@ -177,7 +177,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 14 - Gun 2 (Knight)",
     group: "Knight",
     alg: "R' F R U R' F' R F U' F'",
-    alternativeAlgs: ["l' U l U l' U' l y F R' F'"],
+    alternativeAlgs: ["R' F R U R' F' R y' R U' R'"],
     topGrid: [
       [0, 0, 0],
       [1, 1, 1],
@@ -190,7 +190,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 15 - Squeegee Knight 1",
     group: "Knight",
     alg: "r' U' r R' U' R U r' U r",
-    alternativeAlgs: ["y2 r' U' r U' R' U R r' U r"],
+    alternativeAlgs: ["y2 l' U' l L' U' L U l' U l"],
     topGrid: [
       [0, 0, 0],
       [1, 1, 1],
@@ -203,7 +203,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 16 - Squeegee Knight 2",
     group: "Knight",
     alg: "r U r' R U R' U' r U' r'",
-    alternativeAlgs: ["y2 r U r' U R U' R' r U' r'"],
+    alternativeAlgs: ["y2 l U l' L U L' U' l U' l'"],
     topGrid: [
       [0, 0, 1],
       [1, 1, 1],
@@ -216,7 +216,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 17 - Diagonal Dot",
     group: "Dot",
     alg: "F R' F' R2 r' U R U' R' U' M'",
-    alternativeAlgs: ["R U R' U R' F R F' U2 R' F R F'"],
+    alternativeAlgs: ["y2 R U R' U R' F R F' U2 R' F R F'"],
     topGrid: [
       [1, 0, 0],
       [0, 1, 0],
@@ -229,7 +229,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 18 - Crown Dot",
     group: "Dot",
     alg: "r U R' U R U2 r2 U' R U' R' U2 r",
-    alternativeAlgs: ["y F R U R' U F' f R U R' U' f'"],
+    alternativeAlgs: ["y2 F R U R' U F' U2 F' L F L'"],
     topGrid: [
       [1, 0, 1],
       [0, 1, 0],
@@ -281,7 +281,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 22 - Cross (Pi)",
     group: "OCLL",
     alg: "R U2' R2' U' R2 U' R2' U2' R",
-    alternativeAlgs: ["f R U R' U' f'"],
+    alternativeAlgs: ["f R U R' U' f' F R U R' U' F'"],
     topGrid: [
       [0, 1, 0],
       [1, 1, 1],
@@ -307,7 +307,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 24 - Cross (Chameleon)",
     group: "OCLL",
     alg: "r U R' U' r' F R F'",
-    alternativeAlgs: ["y L F R' F' L' F R F'"],
+    alternativeAlgs: ["L F R' F' L' F R F'"],
     topGrid: [
       [0, 1, 1],
       [1, 1, 1],
@@ -359,7 +359,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 28 - Stealth",
     group: "OCLL",
     alg: "r U R' U' M U R U' R'",
-    alternativeAlgs: ["M' U M U2 M' U M"],
+    alternativeAlgs: ["y2 M' U M U2 M' U M"],
     topGrid: [
       [1, 1, 1],
       [1, 1, 0],
@@ -372,7 +372,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 29 - Spotted Chameleon (Awkward)",
     group: "Awkward",
     alg: "R U R' U' R U' R' F' U' F R U R'",
-    alternativeAlgs: ["y2 r2 D' r U r' D r2 U' r' U' r"],
+    alternativeAlgs: ["y' r2 D' r U r' D r2 U' r' U' r"],
     topGrid: [
       [0, 1, 1],
       [1, 1, 0],
@@ -385,7 +385,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 30 - Anti-Spotted Chameleon (Awkward)",
     group: "Awkward",
     alg: "F R' F R2 U' R' U' R U R' F2",
-    alternativeAlgs: ["f R U R2 U' R' U R2 U' R' f'"],
+    alternativeAlgs: ["y2 f R U R2 U' R' U R2 U' R' f'"],
     topGrid: [
       [0, 1, 0],
       [1, 1, 0],
@@ -398,7 +398,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 31 - Couch (P-Shape 1)",
     group: "P-Shape",
     alg: "R' U' F U R U' R' F' R",
-    alternativeAlgs: ["S R U R' U' R' F R f'"],
+    alternativeAlgs: ["y2 S' L' U' L U L F' L' f"],
     topGrid: [
       [0, 1, 1],
       [0, 1, 1],
@@ -424,7 +424,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 33 - T-Shape 1",
     group: "T-Shape",
     alg: "R U R' U' R' F R F'",
-    alternativeAlgs: ["y2 F R U R' U' F'"],
+    alternativeAlgs: ["F R U' R' U R U R' F'"],
     topGrid: [
       [0, 0, 1],
       [1, 1, 1],
@@ -437,7 +437,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 34 - City (C-Shape 1)",
     group: "C-Shape",
     alg: "R U R2 U' R' F R U R U' F'",
-    alternativeAlgs: ["y2 R U R' U' B' R' F R F' B"],
+    alternativeAlgs: ["R U R' U' B' R' F R F' B"],
     topGrid: [
       [0, 0, 0],
       [1, 1, 1],
@@ -450,7 +450,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 35 - Fish Salad",
     group: "Fish",
     alg: "R U2 R2' F R F' R U2 R'",
-    alternativeAlgs: ["y2 R' U2 R2 U R' U R U2 R'"],
+    alternativeAlgs: ["f R U R' U' f' R U R' U R U2 R'"],
     topGrid: [
       [1, 0, 0],
       [0, 1, 1],
@@ -463,7 +463,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 36 - Downstairs (W-Shape 1)",
     group: "W-Shape",
     alg: "L' U' L U' L' U L U L F' L' F",
-    alternativeAlgs: ["R' U' R U' R' U R U R B' R' B"],
+    alternativeAlgs: ["y2 R' U' R U' R' U R U R B' R' B"],
     topGrid: [
       [1, 1, 0],
       [0, 1, 1],
@@ -476,7 +476,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 37 - Mounted Fish",
     group: "Fish",
     alg: "F R' F' R U R U' R'",
-    alternativeAlgs: ["y F R U' R' U' R U R' F'"],
+    alternativeAlgs: ["F R U' R' U' R U R' F'"],
     topGrid: [
       [1, 1, 0],
       [1, 1, 0],
@@ -528,7 +528,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 41 - Awkward 1 (Dalmatian)",
     group: "Awkward",
     alg: "R U R' U R U2 R' F R U R' U' F'",
-    alternativeAlgs: ["y2 R' U' R U' R' U2 R F R U R' U' F'"],
+    alternativeAlgs: ["y2 R U' R' U2 R U y R U' R' U' F'"],
     topGrid: [
       [0, 1, 0],
       [1, 1, 0],
@@ -541,7 +541,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 42 - Awkward 2 (Lefty)",
     group: "Awkward",
     alg: "R' U' R U' R' U2 R F R U R' U' F'",
-    alternativeAlgs: ["y2 R U R' U R U2 R' F' L' U' L U F"],
+    alternativeAlgs: ["y R' F R F' R' F R F' R U R' U' R U R'"],
     topGrid: [
       [1, 0, 1],
       [1, 1, 0],
@@ -554,7 +554,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 43 - Anti-P 1",
     group: "P-Shape",
     alg: "f' L' U' L U f",
-    alternativeAlgs: ["y' R' U' F R' F' R U R"],
+    alternativeAlgs: ["y2 R' U' F R' F' R U R"],
     topGrid: [
       [1, 0, 0],
       [1, 1, 0],
@@ -580,7 +580,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 45 - T-Shape 2",
     group: "T-Shape",
     alg: "F R U R' U' F'",
-    alternativeAlgs: ["y2 f R U R' U' f'"],
+    alternativeAlgs: ["y2 F' L' U' L U F"],
     topGrid: [
       [0, 0, 1],
       [1, 1, 1],
@@ -593,7 +593,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 46 - Seein Headlights (C-Shape 2)",
     group: "C-Shape",
     alg: "R' U' R' F R F' U R",
-    alternativeAlgs: ["y2 R' U' R' F R F' R"],
+    alternativeAlgs: ["R' F' U' F R U' R' U2 R"],
     topGrid: [
       [1, 1, 0],
       [0, 1, 0],
@@ -619,7 +619,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 48 - Breakneck (L-Shape 2)",
     group: "L-Shape",
     alg: "F R U R' U' R U R' U' F'",
-    alternativeAlgs: ["y2 f R U R' U' R U R' U' f'"],
+    alternativeAlgs: ["y2 f U R U' R' U R U' R' f'"],
     topGrid: [
       [0, 1, 0],
       [1, 1, 0],
@@ -632,7 +632,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 49 - Squeegee L 1",
     group: "L-Shape",
     alg: "r U' r2 U r2 U r2 U' r",
-    alternativeAlgs: ["y R B' R2 F R2 B R2 F' R"],
+    alternativeAlgs: ["y2 R B' R2 F R2 B R2 F' R"],
     topGrid: [
       [0, 1, 0],
       [0, 1, 1],
@@ -645,7 +645,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 50 - Squeegee L 2",
     group: "L-Shape",
     alg: "r' U r2 U' r2 U' r2 U r'",
-    alternativeAlgs: ["y' R' F R2 B' R2 F' R2 B R'"],
+    alternativeAlgs: ["y2 R' F R2 B' R2 F' R2 B R'"],
     topGrid: [
       [0, 0, 0],
       [0, 1, 1],
@@ -671,7 +671,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 52 - Rice Cooker (I-Shape 2)",
     group: "Line",
     alg: "R U R' U R U' B U' B' R'",
-    alternativeAlgs: ["y2 R' U' R U' R' U F' U F R"],
+    alternativeAlgs: ["R' U' R U' R' U F' U F R"],
     topGrid: [
       [0, 1, 0],
       [0, 1, 0],
@@ -736,7 +736,7 @@ export const OLL_CASES: OLLCase[] = [
     name: "OLL 57 - H-Shape (All Corners Oriented)",
     group: "OCLL",
     alg: "R U R' U' M' U R U' r'",
-    alternativeAlgs: ["M' U M U2 M' U M"],
+    alternativeAlgs: ["y R U' R' S' R U R' S"],
     topGrid: [
       [1, 0, 1],
       [1, 1, 1],

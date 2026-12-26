@@ -31,7 +31,7 @@ const SPECIAL_PUZZLE_NOTATIONS = [
   {
     puzzle: 'Skewb & Redi Cube (Trục Góc 120°)',
     items: [
-      { sym: "R, L, U, B (hoặc r, l, b)", desc: 'Skewb: xoay nửa khối qua trục góc 120° (Sledge: R\' L R L\', Hedge: L R\' L\' R).' },
+      { sym: "R, L, U, B (hoặc r, l, b)", desc: "Skewb: xoay nửa khối 120° quanh 1 góc. R, L, U, B là 4 góc trong scramble WCA. Công thức trong app xoay 4 góc trên F, UR, U, UL (Sledge: UR' F UR F')." },
       { sym: 'F, UR, UL, U', desc: 'Redi Cube: xoay 120° một đỉnh trên. F là đỉnh Trước-Phải, UR Sau-Phải, UL Trước-Trái, U Sau-Trái.' },
       { sym: 'D, R, L, B', desc: 'Redi Cube: xoay 120° một đỉnh dưới. D nằm dưới F, R dưới UR, L dưới UL, B dưới U.' },
     ],

@@ -9,10 +9,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "EPLL",
     alg: "R U' R U R U R U' R' U' R2",
     alternativeAlgs: ["M2 U M U2 M' U M2","y2 R2 U' R' U' R U R U R U' R"],
-    recognitionClues: "1 mặt giải hoàn chỉnh (Back/Front), 3 cạnh còn lại hoán vị ngược chiều kim đồng hồ.",
+    recognitionClues: "Mặt Sau là thanh 3x1, ba mặt còn lại đều có đèn pha. 3 cạnh đi ngược chiều kim đồng hồ.",
     twoSidedClues: {
-      frontRight: "Front mặt giải (hoặc 1 thanh màu đồng nhất), Right cạnh đối diện với góc.",
-      description: "Nếu thanh hoàn chỉnh ở Front và Right có màu đối xứng, đó là Ua-Perm.",
+      frontRight: "Cả mặt Trước và mặt Phải đều có đèn pha. Cạnh giữa ở mặt Trước mang màu của mặt Phải.",
+      description: "Trước → Phải → Trái → Trước. Thanh 3x1 nằm khuất ở mặt Sau.",
     },
     arrows: [
       { from: [2, 1], to: [1, 2], color: "orange" },
@@ -32,10 +32,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "EPLL",
     alg: "R2 U R U R' U' R' U' R' U R'",
     alternativeAlgs: ["M2 U' M U2 M' U' M2","y2 R' U R' U' R' U' R' U R U R2"],
-    recognitionClues: "1 mặt giải hoàn chỉnh, 3 cạnh hoán vị cùng chiều kim đồng hồ.",
+    recognitionClues: "Mặt Sau là thanh 3x1, ba mặt còn lại đều có đèn pha. 3 cạnh đi thuận chiều kim đồng hồ.",
     twoSidedClues: {
-      frontRight: "Front mặt giải, Right cạnh có màu trùng với góc đối diện.",
-      description: "3 cạnh xoay theo chiều kim đồng hồ.",
+      frontRight: "Cả mặt Trước và mặt Phải đều có đèn pha. Cạnh giữa ở mặt Phải mang màu của mặt Trước.",
+      description: "Trước → Trái → Phải → Trước. Thanh 3x1 nằm khuất ở mặt Sau.",
     },
     arrows: [
       { from: [2, 1], to: [1, 0], color: "orange" },
@@ -55,10 +55,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "EPLL",
     alg: "M2 U M2 U2 M2 U M2",
     alternativeAlgs: ["M2 U' M2 U2 M2 U' M2"],
-    recognitionClues: "4 cạnh đối xứng nhau qua tâm (Opposite colors swap across).",
+    recognitionClues: "Cả 4 mặt đều có đèn pha, cạnh giữa nào cũng mang màu của mặt đối diện.",
     twoSidedClues: {
-      frontRight: "Tất cả 4 mặt đều có dạng Corner - Opp Edge - Corner (Ví dụ Đỏ - Cam - Đỏ).",
-      description: "Nhận diện tức thì: Mặt Front và Right đều có cạnh màu đối lập với 2 góc.",
+      frontRight: "Ở cả mặt Trước và mặt Phải, cạnh giữa mang màu đối diện với đèn pha (ví dụ Đỏ - Cam - Đỏ).",
+      description: "Hai cặp cạnh đối diện đổi chỗ: Trước ↔ Sau và Trái ↔ Phải.",
     },
     arrows: [
       { from: [2, 1], to: [0, 1], isDoubleHeaded: true, color: "orange" },
@@ -77,10 +77,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "EPLL",
     alg: "M' U M2 U M2 U M' U2 M2 U'",
     alternativeAlgs: ["y M2 U M2 U M' U2 M2 U2 M'","y' M' U' M2 U' M2 U' M' U2 M2"],
-    recognitionClues: "Hoán vị 2 cặp cạnh liền kề (Adjacent edge swap).",
+    recognitionClues: "Cả 4 mặt đều có đèn pha, cạnh giữa nào cũng mang màu của một mặt kề bên.",
     twoSidedClues: {
-      frontRight: "Mỗi mặt có 1 cạnh thuộc mặt bên cạnh. Không có thanh hoàn chỉnh hay mặt đối xứng toàn bộ.",
-      description: "Cạnh Front cần sang Right, cạnh Right cần sang Front.",
+      frontRight: "Cả mặt Trước và mặt Phải đều có đèn pha. Cạnh giữa mỗi mặt không mang màu đối diện với đèn pha của mặt đó.",
+      description: "Hai cặp cạnh kề đổi chỗ: Trước ↔ Trái và Phải ↔ Sau.",
     },
     arrows: [
       { from: [2, 1], to: [1, 0], isDoubleHeaded: true, color: "orange" },
@@ -99,10 +99,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "Adjacent Swap",
     alg: "x R' U R' D2 R U' R' D2 R2 x'",
     alternativeAlgs: ["y x' R2 D2 R' U' R D2 R' U R' x"],
-    recognitionClues: "Đèn pha (Headlights) ở mặt Front/Back, 1 block 2x1 ở cạnh đối diện.",
+    recognitionClues: "Khối 2x1 ôm góc Trước-Trái, đèn pha ở mặt Sau, mặt Phải không có gì.",
     twoSidedClues: {
-      frontRight: "Headlights ở Left, góc FR và BR cùng màu với thanh 2x1.",
-      description: "Dấu hiệu: 1 block 2x1 dính liền và 1 cặp headlights.",
+      frontRight: "Mặt Trước có khối 2x1 ở bên trái, mặt Phải không có đèn pha lẫn khối 2x1.",
+      description: "3 góc đi thuận chiều kim đồng hồ, góc Trước-Trái đứng yên.",
     },
     arrows: [
       { from: [2, 2], to: [0, 0], color: "cyan" },
@@ -122,10 +122,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "Adjacent Swap",
     alg: "x R2 D2 R U R' D2 R U' R x'",
     alternativeAlgs: ["y x' R U' R D2 R' U R D2 R2 x"],
-    recognitionClues: "Đèn pha (Headlights), block 2x1 nằm ở vị trí đảo ngược so với Aa-Perm.",
+    recognitionClues: "Khối 2x1 ôm góc Trước-Trái, đèn pha ở mặt Phải, mặt Sau không có gì.",
     twoSidedClues: {
-      frontRight: "Headlights ở Front, block 2x1 nằm ở Back-Left.",
-      description: "3 góc hoán vị theo chiều kim đồng hồ.",
+      frontRight: "Mặt Trước có khối 2x1 ở bên trái, mặt Phải có đèn pha.",
+      description: "3 góc đi ngược chiều kim đồng hồ, góc Trước-Trái đứng yên.",
     },
     arrows: [
       { from: [2, 2], to: [0, 2], color: "cyan" },
@@ -145,10 +145,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "Adjacent Swap",
     alg: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R",
     alternativeAlgs: ["y R' U2 R' d' R' F' R2 U' R' U R' F R U' F"],
-    recognitionClues: "1 mặt hoàn chỉnh 3x1 (Bar) ở Front/Left, các góc còn lại không tạo thành headlights.",
+    recognitionClues: "Mặt Trái là thanh 3x1, ba mặt còn lại không có đèn pha lẫn khối 2x1.",
     twoSidedClues: {
-      frontRight: "Front có 1 thanh dài 3x1 (Bar) hoàn chỉnh. Right không có headlights.",
-      description: "Thanh 3x1 sáng rõ kèm 2 góc bên hông cần tráo chéo.",
+      frontRight: "Mặt Trước và mặt Phải đều không có đèn pha lẫn khối 2x1. Thanh 3x1 nằm khuất ở mặt Trái.",
+      description: "Đổi 2 góc bên Phải và 2 cạnh Trước ↔ Sau. Khác E-Perm ở chỗ có thanh 3x1.",
     },
     arrows: [
       { from: [2, 2], to: [0, 2], isDoubleHeaded: true, color: "cyan" },
@@ -167,10 +167,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "Adjacent Swap",
     alg: "x R2 F R F' R U2 r' U r U2 x'",
     alternativeAlgs: ["y' L' U' L F L' U' L U L F' L2 U L"],
-    recognitionClues: "Thanh 3x1 dính liền ở mặt Left nối liền với góc Front.",
+    recognitionClues: "Mặt Trái là thanh 3x1, ba mặt còn lại mỗi mặt có một khối 2x1.",
     twoSidedClues: {
-      frontRight: "Block 2x1 ở góc Front-Left và Headlights ở Right.",
-      description: "Góc và cạnh tráo đổi tạo thành hình chữ J bên trái.",
+      frontRight: "Mặt Trước có khối 2x1 ở bên trái, mặt Phải có khối 2x1 ở phía trước.",
+      description: "Đổi 2 góc bên Phải và 2 cạnh Sau ↔ Phải.",
     },
     arrows: [
       { from: [2, 2], to: [0, 2], isDoubleHeaded: true, color: "cyan" },
@@ -189,10 +189,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "Adjacent Swap",
     alg: "R U R' F' R U R' U' R' F R2 U' R' U'",
     alternativeAlgs: ["y2 L U2 L' U' L U2 R' U L' U' R"],
-    recognitionClues: "Thanh 3x1 dính liền ở mặt Right nối liền với góc Front.",
+    recognitionClues: "Mặt Trái là thanh 3x1, ba mặt còn lại mỗi mặt có một khối 2x1.",
     twoSidedClues: {
-      frontRight: "Thanh hoàn chỉnh 3x1 ở Right hoặc block 2x1 ở Front-Right.",
-      description: "Công thức được yêu thích nhất vì TPS cực cao (> 9.0 TPS).",
+      frontRight: "Mặt Trước có khối 2x1 ở bên phải, mặt Phải có khối 2x1 ở phía sau.",
+      description: "Đổi 2 góc bên Phải và 2 cạnh Trước ↔ Phải.",
     },
     arrows: [
       { from: [2, 2], to: [0, 2], isDoubleHeaded: true, color: "cyan" },
@@ -211,10 +211,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "Adjacent Swap",
     alg: "R U' R' U' R U R D R' U' R D' R' U2 R' U'",
     alternativeAlgs: ["y R U R' F' R U2 R' U2 R' F R U R U2 R'"],
-    recognitionClues: "Headlights ở mặt Left, block 2x1 ở mặt Front bên phải.",
+    recognitionClues: "Đèn pha ở mặt Trái, một khối 2x1 ở mặt Trước phía bên trái, sát đèn pha.",
     twoSidedClues: {
-      frontRight: "Headlights ở Left kèm block 2x1 Front-Right tách rời.",
-      description: "Nhận diện 2 mặt: Có block 2x1 nhưng không tạo thành J-perm.",
+      frontRight: "Mặt Trước có khối 2x1 ở bên trái, mặt Phải không có đèn pha lẫn khối 2x1.",
+      description: "Đổi 2 góc bên Phải và 2 cạnh Trái ↔ Sau. Khác T-Perm: mặt Sau không có khối 2x1.",
     },
     arrows: [
       { from: [2, 2], to: [0, 2], isDoubleHeaded: true, color: "cyan" },
@@ -233,10 +233,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "Adjacent Swap",
     alg: "R' U2 R' D' R U' R' D R U R U' R' U' R U'",
     alternativeAlgs: ["R' U2 R U2 R' F R U R' U' R' F' R2"],
-    recognitionClues: "Headlights ở mặt Front, block 2x1 ở mặt Back bên trái.",
+    recognitionClues: "Đèn pha ở mặt Trước, một khối 2x1 ở mặt Trái phía trước, sát đèn pha.",
     twoSidedClues: {
-      frontRight: "Headlights ở Front, mặt Right không có block.",
-      description: "Tráo đổi 2 góc và 2 cạnh đối xứng gương với Ra.",
+      frontRight: "Mặt Trước có đèn pha, mặt Phải không có đèn pha lẫn khối 2x1.",
+      description: "Đổi 2 góc phía Sau và 2 cạnh Trước ↔ Phải.",
     },
     arrows: [
       { from: [0, 2], to: [0, 0], isDoubleHeaded: true, color: "cyan" },
@@ -254,11 +254,11 @@ export const PLL_CASES: PLLCase[] = [
     name: "T-Perm",
     group: "Adjacent Swap",
     alg: "R U R' U' R' F R2 U' R' U' R U R' F'",
-    alternativeAlgs: ["y2 R' U' R U R F' R2 U R U R' U' R F"],
-    recognitionClues: "2 headlights đối diện nhau qua mặt, 2 block 2x1 ở hai đầu.",
+    alternativeAlgs: ["R2 U R2 U' R2 U' D R2 U' R2 U R2 D'"],
+    recognitionClues: "Đèn pha ở mặt Trái, hai khối 2x1 ở mặt Trước và mặt Sau, đều sát đèn pha.",
     twoSidedClues: {
-      frontRight: "Front có headlights, Right có block 2x1 hoặc ngược lại.",
-      description: "King of PLL: Dễ nhận diện nhất, tráo 2 góc phải và 2 cạnh trên-dưới.",
+      frontRight: "Mặt Trước có khối 2x1 ở bên trái, mặt Phải không có đèn pha lẫn khối 2x1.",
+      description: "Đổi 2 góc bên Phải và 2 cạnh Trái ↔ Phải.",
     },
     arrows: [
       { from: [2, 2], to: [0, 2], isDoubleHeaded: true, color: "cyan" },
@@ -276,11 +276,11 @@ export const PLL_CASES: PLLCase[] = [
     name: "E-Perm",
     group: "Diagonal Swap",
     alg: "x' R U' R' D R U R' D' R U R' D R U' R' D' x",
-    alternativeAlgs: ["y x' R U' R' D R U R' u2 R' U R D R' U' R x"],
-    recognitionClues: "Không có headlights ở bất kỳ mặt nào, nhưng tất cả các cạnh đều trùng màu với cạnh đối diện.",
+    alternativeAlgs: ["U R2 U R' U' y R U R' U' R U R' U' R U R' y' R U' R2"],
+    recognitionClues: "Không có đèn pha, khối 2x1 hay thanh 3x1 ở bất kỳ mặt nào.",
     twoSidedClues: {
-      frontRight: "Cả mặt Front và Right đều không có headlights (sách gọi là \"no-bar chess pattern\").",
-      description: "Tráo 2 cặp góc chéo đối xứng qua tâm.",
+      frontRight: "Mặt Trước và mặt Phải đều không có đèn pha lẫn khối 2x1.",
+      description: "Đổi 2 cặp góc: hai góc bên Phải và hai góc bên Trái. Cả 4 cạnh đứng yên.",
     },
     arrows: [
       { from: [2, 2], to: [0, 2], isDoubleHeaded: true, color: "cyan" },
@@ -298,11 +298,11 @@ export const PLL_CASES: PLLCase[] = [
     name: "Na-Perm",
     group: "Diagonal Swap",
     alg: "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'",
-    alternativeAlgs: ["z U R' D R2 U' R D' U R' D R2 U' R D'"],
-    recognitionClues: "2 block 2x1 đối xứng chéo qua góc, 2 headlights ở 2 mặt đối nhau.",
+    alternativeAlgs: ["R U' L U2 R' U L' R U' L U2 R' U L'"],
+    recognitionClues: "Cả 4 mặt đều có một khối 2x1, luôn nằm ở nửa bên phải khi nhìn thẳng vào mặt đó.",
     twoSidedClues: {
-      frontRight: "Block 2x1 ở Front-Left và Block 2x1 ở Back-Right.",
-      description: "Hoán vị đường chéo góc và cạnh đối lập.",
+      frontRight: "Mặt Trước có khối 2x1 ở bên phải, mặt Phải có khối 2x1 ở phía sau.",
+      description: "Đổi 2 góc chéo Sau-Phải ↔ Trước-Trái và 2 cạnh Trái ↔ Phải.",
     },
     arrows: [
       { from: [0, 2], to: [2, 0], isDoubleHeaded: true, color: "cyan" },
@@ -320,11 +320,11 @@ export const PLL_CASES: PLLCase[] = [
     name: "Nb-Perm",
     group: "Diagonal Swap",
     alg: "R' U R U' R' F' U' F R U R' F R' F' R U' R",
-    alternativeAlgs: ["z' U' R D' R2 U R' D U' R D' R2 U R' D"],
-    recognitionClues: "Gương của Na: 2 block 2x1 nằm ở vị trí đối xứng.",
+    alternativeAlgs: ["R' U L' U2 R U' L R' U L' U2 R U' L"],
+    recognitionClues: "Cả 4 mặt đều có một khối 2x1, luôn nằm ở nửa bên trái khi nhìn thẳng vào mặt đó.",
     twoSidedClues: {
-      frontRight: "Block 2x1 ở Front-Right và Block 2x1 ở Back-Left.",
-      description: "Nhận diện đối xứng qua đường chéo phụ.",
+      frontRight: "Mặt Trước có khối 2x1 ở bên trái, mặt Phải có khối 2x1 ở phía trước.",
+      description: "Đổi 2 góc chéo Trước-Phải ↔ Sau-Trái và 2 cạnh Trái ↔ Phải.",
     },
     arrows: [
       { from: [2, 2], to: [0, 0], isDoubleHeaded: true, color: "cyan" },
@@ -343,10 +343,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "Diagonal Swap",
     alg: "R' U R' U' R D' R' D R' U D' R2 U' R2 D R2",
     alternativeAlgs: ["R' U R' U' y R' F' R2 U' R' U R' F R F","R' U R' U' B' R' B2 U' B' U B' R B R"],
-    recognitionClues: "1 block 2x2x1 liền kề (Corner + Edge) và tráo góc đường chéo.",
+    recognitionClues: "Khối 2x1 ôm góc Trước-Trái (thấy ở cả mặt Trước và mặt Trái), không mặt nào có đèn pha.",
     twoSidedClues: {
-      frontRight: "Thanh 2x1 ở góc Front-Right, không có headlights.",
-      description: "1 block 2x1 duy nhất cùng các góc đối diện phân mảnh.",
+      frontRight: "Mặt Trước có khối 2x1 ở bên trái, mặt Phải không có đèn pha lẫn khối 2x1.",
+      description: "Đổi 2 góc chéo Trước-Phải ↔ Sau-Trái và 2 cạnh Phải ↔ Sau.",
     },
     arrows: [
       { from: [2, 2], to: [0, 0], isDoubleHeaded: true, color: "cyan" },
@@ -365,10 +365,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "Diagonal Swap",
     alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'",
     alternativeAlgs: ["y2 F R' F R2 U' R' U' R U R' F' R U R' U' F'"],
-    recognitionClues: "2 block 2x1 nằm ở góc chéo, tạo thành hình chữ Y với góc tâm.",
+    recognitionClues: "Hai khối 2x1 tách rời: một ở mặt Trước bên trái, một ở mặt Phải phía sau. Không mặt nào có đèn pha.",
     twoSidedClues: {
-      frontRight: "Headlights ở Right và 1 block 2x1 ở Front.",
-      description: "Cực kỳ dễ nhận diện và có chuỗi Fingertrick Sexy + Sledge mượt mà.",
+      frontRight: "Mặt Trước có khối 2x1 ở bên trái, mặt Phải có khối 2x1 ở phía sau.",
+      description: "Đổi 2 góc chéo Trước-Phải ↔ Sau-Trái và 2 cạnh Trái ↔ Sau.",
     },
     arrows: [
       { from: [2, 2], to: [0, 0], isDoubleHeaded: true, color: "cyan" },
@@ -387,10 +387,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "G-Perms",
     alg: "R2 U R' U R' U' R U' R2 D U' R' U R D' U",
     alternativeAlgs: ["R2 U R' U R' U' R U' R2' D U' R' U R D'"],
-    recognitionClues: "Headlights ở Left, block 2x1 ở Back-Right.",
+    recognitionClues: "Đèn pha ở mặt Trái, khối 2x1 ở mặt Trước phía bên phải.",
     twoSidedClues: {
-      frontRight: "Không có headlights ở Front/Right. Block 2x1 nằm ở Back.",
-      description: "G-Perm chuẩn: 1 cặp headlights + 1 block 2x1.",
+      frontRight: "Mặt Trước có khối 2x1 ở bên phải, mặt Phải không có đèn pha lẫn khối 2x1.",
+      description: "Đèn pha nằm khuất ở mặt Trái.",
     },
     arrows: [
       { from: [0, 2], to: [2, 0], color: "cyan" },
@@ -413,10 +413,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "G-Perms",
     alg: "R' U' R U D' R2 U R' U R U' R U' R2 D U'",
     alternativeAlgs: ["y' F' U' F R2 u R' U R U' R u' R2'"],
-    recognitionClues: "Headlights ở Left, block 2x1 ở Front-Right.",
+    recognitionClues: "Đèn pha ở mặt Trái, khối 2x1 ở mặt Phải phía sau.",
     twoSidedClues: {
-      frontRight: "Block 2x1 nằm ngay góc Front-Right, Headlights ở Left.",
-      description: "Nhìn 2 mặt: Có block ở cạnh phải mặt trước.",
+      frontRight: "Mặt Phải có khối 2x1 ở phía sau, mặt Trước không có đèn pha lẫn khối 2x1.",
+      description: "Đèn pha nằm khuất ở mặt Trái.",
     },
     arrows: [
       { from: [2, 2], to: [0, 0], color: "cyan" },
@@ -439,10 +439,10 @@ export const PLL_CASES: PLLCase[] = [
     group: "G-Perms",
     alg: "R2 U' R U' R U R' U R2 D' U R U' R' D U'",
     alternativeAlgs: ["y2 R2' u' R U' R U R' u R2 f R' f'"],
-    recognitionClues: "Headlights ở Right, block 2x1 ở Back-Left.",
+    recognitionClues: "Đèn pha ở mặt Trái, khối 2x1 ở mặt Sau, sát góc Sau-Phải.",
     twoSidedClues: {
-      frontRight: "Headlights ở Right, block 2x1 giấu ở phía sau bên trái.",
-      description: "Góc nhìn Front-Right thấy rõ đèn pha bên phải.",
+      frontRight: "Mặt Trước và mặt Phải đều không có đèn pha lẫn khối 2x1, giống F-Perm và E-Perm nên phải nhìn thêm mặt Trái.",
+      description: "Đèn pha ở mặt Trái, khối 2x1 ở mặt Sau, cả hai đều khuất.",
     },
     arrows: [
       { from: [2, 2], to: [0, 0], color: "cyan" },
@@ -464,11 +464,11 @@ export const PLL_CASES: PLLCase[] = [
     name: "Gd-Perm",
     group: "G-Perms",
     alg: "R U R' U' D R2 U' R U' R' U R' U R2 D' U",
-    alternativeAlgs: ["y2 R2 u R' U R' U' R u' R2' F' U F"],
-    recognitionClues: "Headlights ở Right, block 2x1 ở Front-Left.",
+    alternativeAlgs: ["R U R' y' R2 u' R U' R' U R' u R2"],
+    recognitionClues: "Đèn pha ở mặt Trái, khối 2x1 ở mặt Phải phía trước.",
     twoSidedClues: {
-      frontRight: "Headlights ở Right, block 2x1 nằm ở mép trái mặt Front.",
-      description: "1 trong 4 biến thể G-Perm tối quan trọng cần thuộc lòng.",
+      frontRight: "Mặt Phải có khối 2x1 ở phía trước, mặt Trước không có đèn pha lẫn khối 2x1.",
+      description: "Đèn pha nằm khuất ở mặt Trái.",
     },
     arrows: [
       { from: [0, 2], to: [2, 0], color: "cyan" },

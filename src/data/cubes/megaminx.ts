@@ -64,8 +64,8 @@ export const MEGAMINX: PuzzleCatalogItem = {
       group: 'Beginner LL',
       algorithm: "F R U R' U' F'",
       recognition: 'Mặt Xám trên cùng chưa đủ 5 cạnh hướng lên — lặp lại công thức này 1–2 lần để tạo Ngôi Sao.',
-      tips: 'Giống hệt công thức chữ thập 3x3! Đặt 2 cạnh chưa lật ở Trước và Phải.',
-      visual: { kind: 'megaminx-ll', starEdges: [1, 1, 0, 1, 0], corners: [0, 0, 0, 0, 0] },
+      tips: 'Giống hệt công thức chữ thập 3x3! Khi còn 2 cạnh chưa lật và chúng cách nhau, đặt chúng ở Trước và Sau-Phải.',
+      visual: { kind: 'megaminx-ll', starEdges: [0, 1, 0, 1, 1], corners: [0, 0, 0, 0, 0] },
     }),
     createCase('megaminx', {
       id: 'mega-beg-02-ep',
@@ -95,7 +95,7 @@ export const MEGAMINX: PuzzleCatalogItem = {
       algorithm: "R U R' U' R U R' U'",
       recognition: 'Đặt góc cần lật tại UFR (hoặc lật ngược khối x2 dùng R U R\' U\' × 2/4) rồi xoay U sang góc tiếp theo.',
       tips: 'Tuyệt đối luôn hoàn thành đủ bước U\' cuối cùng của mỗi cặp để không phá S2L bên dưới!',
-      visual: { kind: 'megaminx-ll', starEdges: [1, 1, 1, 1, 1], corners: [1, 1, 1, 0, 0] },
+      visual: { kind: 'megaminx-ll', starEdges: [1, 1, 1, 1, 1], corners: [2, 2, 3, 1, 1] },
     }),
     createCase('megaminx', {
       id: 'mega-beg-05-cp-cw',
@@ -127,9 +127,9 @@ export const MEGAMINX: PuzzleCatalogItem = {
       level: 'speed',
       group: 'EO',
       algorithm: "F R U R' U' F'",
-      recognition: '3 cạnh đã đúng màu Xám, 2 cạnh bị lật nằm CÁCH NHAU (1 ở Trước-Phải, 1 ở Sau-Phải).',
-      tips: 'Đặt 2 cạnh đúng liền kề sang bên Trái rồi chạy F (Sexy Move) F\'.',
-      visual: { kind: 'megaminx-ll', starEdges: [0, 1, 1, 1, 0], corners: [0, 0, 0, 0, 0] },
+      recognition: '3 cạnh đã đúng màu Xám, 2 cạnh bị lật nằm cách nhau: 1 ở Trước, 1 ở Sau-Phải.',
+      tips: "Đặt 2 cạnh đúng liền kề (Trái và Sau-Trái) sang bên Trái rồi chạy F (Sexy Move) F'.",
+      visual: { kind: 'megaminx-ll', starEdges: [0, 1, 0, 1, 1], corners: [0, 0, 0, 0, 0] },
     }),
     createCase('megaminx', {
       id: 'mega-eo-02-angle',
@@ -139,7 +139,7 @@ export const MEGAMINX: PuzzleCatalogItem = {
       algorithm: "F U R U' R' F'",
       recognition: '3 cạnh liền kề đã đúng màu Xám, 2 cạnh bị lật nằm LIỀN KỀ nhau ở Trước & Phải.',
       tips: 'F + (Inverse Sexy) + F\' chỉ 6 bước hoàn tất ngay Ngôi Sao!',
-      visual: { kind: 'megaminx-ll', starEdges: [0, 1, 1, 0, 1], corners: [0, 0, 0, 0, 0] },
+      visual: { kind: 'megaminx-ll', starEdges: [1, 0, 0, 1, 1], corners: [0, 0, 0, 0, 0] },
     }),
     createCase('megaminx', {
       id: 'mega-eo-03-single',
@@ -147,9 +147,9 @@ export const MEGAMINX: PuzzleCatalogItem = {
       level: 'speed',
       group: 'EO',
       algorithm: "F R U R' U' F' U2 F U R U' R' F'",
-      recognition: 'Chỉ đúng 1 cạnh hướng màu Xám lên trên, cả 4 cạnh còn lại đều bị lật.',
+      recognition: 'Chỉ đúng 1 cạnh hướng màu Xám lên trên (đặt ở Trái), cả 4 cạnh còn lại đều bị lật.',
       tips: 'Kết hợp EO 1 + U2 + EO 2 trong 1 hơi liền mạch không dừng mắt.',
-      visual: { kind: 'megaminx-ll', starEdges: [0, 0, 0, 0, 1], corners: [0, 0, 0, 0, 0] },
+      visual: { kind: 'megaminx-ll', starEdges: [0, 0, 0, 1, 0], corners: [0, 0, 0, 0, 0] },
     }),
 
     // =========================================================================

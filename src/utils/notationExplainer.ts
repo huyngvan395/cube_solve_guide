@@ -43,11 +43,24 @@ const REDI_CORNER_VI: Record<string, string> = {
   B: 'Đỉnh Dưới-Sau-Trái',
 };
 
+// Skewb moves turn half of the cube around a corner
+const SKEWB_CORNER_VI: Record<string, string> = {
+  F: 'Góc Trên Trước-Phải',
+  UR: 'Góc Trên Sau-Phải',
+  U: 'Góc Trên Sau-Trái',
+  UL: 'Góc Trên Trước-Trái',
+  D: 'Góc Dưới Trước-Phải',
+  R: 'Góc Dưới Sau-Phải',
+  B: 'Góc Dưới Sau-Trái',
+  L: 'Góc Dưới Trước-Trái',
+};
+
 function placeName(puzzleId: SupportedPuzzleId, letters: string): string {
   if (puzzleId === 'redi_cube') return REDI_CORNER_VI[letters] || `Đỉnh ${letters}`;
   if (puzzleId === 'pyraminx' || puzzleId === 'master_tetraminx') {
     return TETRA_VERTEX_VI[letters] || `Đỉnh ${letters}`;
   }
+  if (puzzleId === 'skewb') return SKEWB_CORNER_VI[letters] || `Góc ${letters}`;
   return FACE_VI[letters] || `Mặt ${letters}`;
 }
 
@@ -140,16 +153,6 @@ export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): To
       token: t,
       title: `Đỉnh Nhỏ (Tip) ${base}${isPrime ? "'" : ''}`,
       detail: `Chỉ xoay phần chóp đỉnh nhỏ ${placeName(puzzleId, base)} 120° ${isPrime ? 'ngược' : 'thuận'} chiều kim đồng hồ.`,
-    };
-  }
-
-  if (puzzleId === 'skewb' && /^[rlub]'?$/.test(t)) {
-    const base = t[0].toUpperCase();
-    const isPrime = t.endsWith("'");
-    return {
-      token: t,
-      title: `Trục Góc Skewb ${base}${isPrime ? "'" : ''} (Sarah / FCN)`,
-      detail: `Xoay nửa khối Skewb qua trục góc ${FACE_VI[base] || base} góc 120° ${isPrime ? 'ngược' : 'thuận'} chiều kim đồng hồ.`,
     };
   }
 

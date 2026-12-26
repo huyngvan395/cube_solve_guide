@@ -8,11 +8,11 @@ interface CubeSettingsContextType {
   bottomColor: BottomColor;
   setBottomColor: (color: BottomColor) => void;
   getSetupWithBottomColor: (baseSetup?: string) => string;
-  /** Applies the bottom colour to NxN cubes and leaves every other puzzle untouched. */
+  /** Applies the bottom colour to the cube-shaped puzzles that support it and leaves every other puzzle untouched. */
   orientSetup: (puzzleId: SupportedPuzzleId, baseSetup?: string) => string;
 }
 
-const CUBIC_IDS: SupportedPuzzleId[] = ['2x2x2', '3x3x3', '4x4x4', '5x5x5'];
+const CUBIC_IDS: SupportedPuzzleId[] = ['2x2x2', '3x3x3', '4x4x4', '5x5x5', 'skewb'];
 
 const CubeSettingsContext = createContext<CubeSettingsContextType | undefined>(undefined);
 

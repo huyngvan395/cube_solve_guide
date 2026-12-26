@@ -27,30 +27,25 @@ export type CaseVisualSpec =
         | 'l2e-slice'
         | 'l2e-chain'
         | 'oll-parity'
-        | 'oll-parity-pure'
-        | 'pll-opp'
-        | 'pll-adj'
-        | 'double-parity';
+        | 'oll-parity-pure';
+    }
+  | {
+      kind: '4x4-pattern';
+      submode: 'pll';
+      // Side colours (F/R/B/L) of the last layer as [back, right, front, left], 4 stickers each.
+      // Back and front run left to right, right and left run back to front.
+      rims: [string, string, string, string];
     }
   | {
       kind: '5x5-pattern';
-      submode:
-        | 'l2c-bar'
-        | 'l2c-corner'
-        | 'l2c-tcenter'
-        | 'edge-flip'
-        | 'l2e-parity'
-        | 'l2e-sliceflip'
-        | 'l2e-sliceflip-mirror'
-        | 'l2e-wingswap'
-        | 'l2e-outerflip'
-        | 'l2e-sameside'
-        | 'l2e-leftflip'
-        | 'l2e-3cycle'
-        | 'l2e-oppmidge'
-        | 'l2e-zwing'
-        | 'l2e-doubleparity'
-        | 'l2e-combo';
+      // Centres of U and F. Rows separated by "/", "x" marks a piece that belongs on the other face
+      centers: [string, string];
+    }
+  | {
+      kind: '5x5-pattern';
+      // "UF:FU,UF,FU" is a slot and its wing, midge, wing (left to right, or bottom to top).
+      // Each piece is the colours on the slot's first and second face.
+      edges: [string, string];
     }
   | {
       kind: 'pyraminx-l4e';
@@ -79,47 +74,19 @@ export type CaseVisualSpec =
     }
   | {
       kind: 'skewb-case';
-      submode:
-        | 'sledge'
-        | 'hedge'
-        | 'pi'
-        | 'peanut'
-        | 'u-center'
-        | 'h-center'
-        | 'z-center'
-        | 'pi-opp'
-        | 'pi-adj'
-        | 'peanut-opp'
-        | 'peanut-adj'
-        | 'swirl';
+      top: string; // U face colours: centre, then corners back-left, back-right, front-right, front-left
+      // Upper half of the back, right, front, left faces: corner, centre, corner.
+      // Back and front run left to right, right and left run back to front.
+      sides: [string, string, string, string];
     }
   | {
       kind: 'sq1-case';
-      submode:
-        | 'scallop'
-        | 'kite'
-        | 'scallop-kite'
-        | 'barrel'
-        | 'shield'
-        | 'fist'
-        | 'co-11'
-        | 'co-adj'
-        | 'co-diag'
-        | 'eo-11'
-        | 'eo-adj'
-        | 'eo-opp'
-        | 'eo-all'
-        | 'cp-jj'
-        | 'cp-jtop'
-        | 'cp-ntop'
-        | 'cp-nn'
-        | 'cp-jn'
-        | 'ep-adj'
-        | 'ep-opp'
-        | 'ep-ua'
-        | 'ep-ub'
-        | 'ep-zh'
-        | 'ep-parity';
+      // What the case is about: outline only, corner layers, corner and edge layers, corner places, all places
+      show: 'shape' | 'corners' | 'layers' | 'perm-corners' | 'perm';
+      // Pieces clockwise from the slice line, seen from outside that face.
+      // top starts at the front (just left of UF when solved), bottom starts at the front (with DF when solved)
+      top: string;
+      bottom: string;
     }
   | {
       kind: 'clock-pins';

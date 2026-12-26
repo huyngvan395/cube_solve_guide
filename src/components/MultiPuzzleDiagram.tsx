@@ -12,6 +12,35 @@ import { invertAlgorithm } from '../utils/scrambleGenerator';
 
 type Pt = [number, number];
 
+// Sticker colours with green in front, for a white and for a yellow bottom
+const WHITE_BOTTOM_FILL: Record<string, string> = {
+  U: '#facc15',
+  D: '#f8fafc',
+  F: '#22c55e',
+  B: '#3b82f6',
+  R: '#f97316',
+  L: '#ef4444',
+};
+const YELLOW_BOTTOM_FILL: Record<string, string> = {
+  ...WHITE_BOTTOM_FILL,
+  U: '#f8fafc',
+  D: '#facc15',
+  R: '#ef4444',
+  L: '#f97316',
+};
+
+// Square-1 uses the colours of the cubing library, with red in front
+const SQ1_FILL: Record<string, string> = {
+  U: '#facc15',
+  D: '#f8fafc',
+  F: '#ef4444',
+  R: '#22c55e',
+  B: '#f97316',
+  L: '#3b82f6',
+};
+// Side faces in clockwise order, seen from outside each layer
+const SQ1_SIDES: Record<string, string> = { U: 'FLBR', D: 'FRBL' };
+
 function lerpPt(a: Pt, b: Pt, t: number): Pt {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 }
@@ -278,6 +307,7 @@ export const PuzzleCaseDiagram: FC<{
   className?: string;
 }> = ({ visual, size = 60, className = '' }) => {
   const { bottomColor } = useCubeSettings();
+  const faceFill = bottomColor === 'white' ? WHITE_BOTTOM_FILL : YELLOW_BOTTOM_FILL;
 
   const simState = useMemo(() => {
     if (visual.kind !== '2x2-iso' && visual.kind !== '3x3-iso') return null;
@@ -464,11 +494,7 @@ export const PuzzleCaseDiagram: FC<{
 
   // 4x4x4 VISUAL PATTERN DIAGRAM
   if (visual.kind === '4x4-pattern') {
-    const Y = '#facc15';
-    const G = '#22c55e';
-    const B = '#3b82f6';
-    const O = '#f97316';
-    const R = '#ef4444';
+    const { U: Y, F: G, B, R: O, L: R } = faceFill;
     const D = '#253145';
 
     let grid: string[][] = [
@@ -480,12 +506,13 @@ export const PuzzleCaseDiagram: FC<{
     let frontRim: string[] = [G, G, G, G];
     let rightRim: string[] = [O, O, O, O];
     let backRim: string[] = [B, B, B, B];
+    let leftRim: string[] = [];
 
     if (visual.submode === 'l2c-bar') {
       grid = [
         [D, D, D, D],
-        [D, Y, G, D],
-        [D, Y, G, D],
+        [D, G, Y, D],
+        [D, G, Y, D],
         [D, D, D, D],
       ];
       frontRim = [D, G, Y, D];
@@ -500,8 +527,8 @@ export const PuzzleCaseDiagram: FC<{
     } else if (visual.submode === 'l2c-single') {
       grid = [
         [D, D, D, D],
-        [D, Y, G, D],
         [D, G, Y, D],
+        [D, Y, G, D],
         [D, D, D, D],
       ];
       frontRim = [D, Y, G, D];
@@ -509,15 +536,22 @@ export const PuzzleCaseDiagram: FC<{
       grid = [
         [D, D, D, D],
         [D, G, G, O],
-        [D, G, G, G],
+        [D, G, G, O],
         [D, D, D, D],
       ];
-      rightRim = [D, G, O, D];
-    } else if (visual.submode === 'l2e-pair' || visual.submode === 'l2e-chain') {
+      rightRim = [D, G, G, D];
+    } else if (visual.submode === 'l2e-pair') {
       grid = [
         [D, D, D, D],
-        [R, G, G, O],
         [O, G, G, R],
+        [R, G, G, O],
+        [D, D, D, D],
+      ];
+    } else if (visual.submode === 'l2e-chain') {
+      grid = [
+        [D, D, D, D],
+        [O, G, G, D],
+        [D, G, G, O],
         [D, D, D, D],
       ];
     } else if (visual.submode === 'l2e-slice') {
@@ -535,15 +569,8 @@ export const PuzzleCaseDiagram: FC<{
         [Y, G, G, Y],
       ];
       frontRim = [G, Y, Y, G];
-    } else if (visual.submode === 'pll-opp') {
-      frontRim = [G, B, B, G];
-      backRim = [B, G, G, B];
-    } else if (visual.submode === 'pll-adj') {
-      frontRim = [G, O, O, G];
-      rightRim = [O, G, G, O];
-    } else if (visual.submode === 'double-parity') {
-      frontRim = [B, G, G, R];
-      backRim = [R, B, B, G];
+    } else if (visual.submode === 'pll') {
+      [backRim, rightRim, frontRim, leftRim] = visual.rims.map((rim) => [...rim].map((f) => faceFill[f]));
     }
 
     return (
@@ -573,186 +600,83 @@ export const PuzzleCaseDiagram: FC<{
         {rightRim.map((col, idx) => (
           <rect key={`r-${idx}`} x="102.5" y={23 + idx * 19} width="5.5" height="16" rx="1.5" fill={col} />
         ))}
-        {visual.submode === 'pll-opp' && (
-          <line x1="60" y1="30" x2="60" y2="90" stroke="#06b6d4" strokeWidth="3.5" strokeLinecap="round" />
-        )}
-        {visual.submode === 'pll-adj' && (
-          <line x1="60" y1="88" x2="88" y2="60" stroke="#06b6d4" strokeWidth="3.5" strokeLinecap="round" />
-        )}
-        {visual.submode === 'double-parity' && (
-          <line x1="30" y1="30" x2="90" y2="90" stroke="#f43f5e" strokeWidth="3.5" strokeLinecap="round" />
-        )}
+        {leftRim.map((col, idx) => (
+          <rect key={`l-${idx}`} x="12" y={23 + idx * 19} width="5.5" height="16" rx="1.5" fill={col} />
+        ))}
       </svg>
     );
   }
 
-  // 5x5x5 VISUAL PATTERN DIAGRAM (3x3 Centers & 1x3 Wing-Midge-Wing L2E)
+  // 5x5x5 LAST TWO CENTRES (U above F) OR LAST TWO EDGES
   if (visual.kind === '5x5-pattern') {
-    const Y = '#facc15';
-    const G = '#22c55e';
-    const O = '#f97316';
-    const B = '#3b82f6';
-    const D = '#233044';
-
-    if (visual.submode.startsWith('l2c')) {
-      const center3x3 =
-        visual.submode === 'l2c-bar'
-          ? [
-              [Y, Y, G],
-              [Y, Y, G],
-              [Y, Y, G],
-            ]
-          : visual.submode === 'l2c-corner'
-          ? [
-              [Y, Y, G],
-              [Y, Y, Y],
-              [Y, Y, Y],
-            ]
-          : [
-              [Y, G, Y],
-              [Y, Y, Y],
-              [Y, Y, Y],
-            ];
+    if ('centers' in visual) {
       return (
         <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-          <rect x="15" y="15" width="90" height="90" rx="6" fill="#0f172a" stroke="#1e293b" strokeWidth="2" />
-          {[0, 1, 2, 3, 4].map((r) =>
-            [0, 1, 2, 3, 4].map((c) => {
-              const inCenter = r >= 1 && r <= 3 && c >= 1 && c <= 3;
-              const fill = inCenter ? center3x3[r - 1][c - 1] : D;
-              return (
-                <rect
-                  key={`${r}-${c}`}
-                  x={18 + c * 17}
-                  y={18 + r * 17}
-                  width="14.5"
-                  height="14.5"
-                  rx="2"
-                  fill={fill}
-                  stroke={inCenter && fill === G ? '#ffffff' : '#0f172a'}
-                  strokeWidth={inCenter && fill === G ? '1.3' : '0.8'}
-                />
-              );
-            })
-          )}
+          {visual.centers.map((grid, face) => {
+            const own = faceFill[face === 0 ? 'U' : 'F'];
+            const other = faceFill[face === 0 ? 'F' : 'U'];
+            const y0 = face === 0 ? 4 : 62;
+            return (
+              <g key={face}>
+                <rect x="33" y={y0} width="54" height="54" rx="4" fill="#0f172a" stroke="#1e293b" strokeWidth="2" />
+                <text x="22" y={y0 + 31} textAnchor="middle" fill="#cbd5e1" fontSize="12" fontWeight="bold">
+                  {face === 0 ? 'U' : 'F'}
+                </text>
+                {grid.split('/').map((row, r) =>
+                  [...row].map((cell, c) => (
+                    <rect
+                      key={`${r}-${c}`}
+                      x={36.5 + c * 16}
+                      y={y0 + 3.5 + r * 16}
+                      width="15"
+                      height="15"
+                      rx="2"
+                      fill={cell === 'x' ? other : own}
+                    />
+                  ))
+                )}
+              </g>
+            );
+          })}
         </svg>
       );
     }
 
-    let topEdge: [string, string, string] = [Y, Y, Y];
-    let topRim: [string, string, string] = [B, B, B];
-    let botEdge: [string, string, string] = [Y, Y, Y];
-    let botRim: [string, string, string] = [G, G, G];
-    let centerLabel = 'L2E';
-
-    switch (visual.submode) {
-      case 'l2e-parity':
-        botEdge = [G, Y, G];
-        botRim = [Y, G, Y];
-        centerLabel = 'PARITY';
-        break;
-      case 'l2e-sliceflip':
-        topEdge = [Y, Y, G];
-        topRim = [B, B, Y];
-        botEdge = [Y, Y, B];
-        botRim = [G, G, Y];
-        centerLabel = 'SLICE R';
-        break;
-      case 'l2e-sliceflip-mirror':
-        topEdge = [G, Y, Y];
-        topRim = [Y, B, B];
-        botEdge = [B, Y, Y];
-        botRim = [Y, G, G];
-        centerLabel = 'SLICE L';
-        break;
-      case 'l2e-wingswap':
-        topEdge = [Y, B, Y];
-        topRim = [B, G, B];
-        botEdge = [Y, G, Y];
-        botRim = [G, B, G];
-        centerLabel = 'CHECK';
-        break;
-      case 'l2e-outerflip':
-        topEdge = [Y, Y, B];
-        topRim = [B, B, Y];
-        botEdge = [G, Y, Y];
-        botRim = [Y, G, G];
-        centerLabel = 'DIAG';
-        break;
-      case 'l2e-sameside':
-        topEdge = [Y, Y, B];
-        topRim = [B, B, Y];
-        botEdge = [Y, Y, G];
-        botRim = [G, G, Y];
-        centerLabel = 'SAME R';
-        break;
-      case 'l2e-leftflip':
-        topEdge = [O, Y, Y];
-        topRim = [Y, B, B];
-        botEdge = [B, Y, Y];
-        botRim = [Y, O, O];
-        centerLabel = 'FLIP L';
-        break;
-      case 'l2e-3cycle':
-        topEdge = [G, Y, G];
-        topRim = [B, B, B];
-        botEdge = [B, Y, B];
-        botRim = [G, G, G];
-        centerLabel = 'UW2';
-        break;
-      case 'l2e-oppmidge':
-        topEdge = [B, Y, Y];
-        topRim = [Y, B, B];
-        botEdge = [Y, Y, G];
-        botRim = [G, G, Y];
-        centerLabel = 'SYM';
-        break;
-      case 'l2e-zwing':
-        topEdge = [Y, G, B];
-        topRim = [B, Y, Y];
-        botEdge = [G, B, Y];
-        botRim = [Y, Y, G];
-        centerLabel = '2-GEN';
-        break;
-      case 'l2e-doubleparity':
-        topEdge = [B, Y, B];
-        topRim = [Y, B, Y];
-        botEdge = [G, Y, G];
-        botRim = [Y, G, Y];
-        centerLabel = '2xPAR';
-        break;
-      case 'l2e-combo':
-        topEdge = [Y, G, B];
-        topRim = [B, B, Y];
-        botEdge = [Y, B, G];
-        botRim = [G, G, Y];
-        centerLabel = 'COMBO';
-        break;
-      default:
-        topEdge = [O, G, G];
-        botEdge = [G, O, O];
-        break;
-    }
+    const [first, second] = visual.edges.map((edge) => {
+      const [slot, pieces] = edge.split(':');
+      return { slot, pieces: pieces.split(',') };
+    });
+    const vertical = !/[UD]/.test(first.slot);
+    // The face shared by both slots sits between them
+    const shared = [...first.slot].find((f) => second.slot.includes(f));
 
     return (
       <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-        <rect x="16" y="20" width="88" height="80" rx="7" fill="#0f172a" stroke="#1e293b" strokeWidth="2" />
-        {[0, 1, 2].map((i) => (
-          <g key={`te-${i}`}>
-            <rect x={31 + i * 20} y="11" width="17" height="7" rx="1.5" fill={topRim[i]} />
-            <rect x={31 + i * 20} y="23" width="17" height="17" rx="2.5" fill={topEdge[i]} stroke="#ffffff" strokeWidth="0.8" />
-          </g>
-        ))}
-        <rect x="24" y="47" width="72" height="26" rx="4" fill="#1e293b" />
-        <text x="60" y="64" textAnchor="middle" fill="#38bdf8" fontSize="10.5" fontWeight="bold">
-          {centerLabel}
+        <rect x="14" y="14" width="92" height="92" rx="7" fill="#0f172a" stroke="#1e293b" strokeWidth="2" />
+        <text x="60" y="64.5" textAnchor="middle" fill="#cbd5e1" fontSize="13" fontWeight="bold">
+          {shared}
         </text>
-        {[0, 1, 2].map((i) => (
-          <g key={`be-${i}`}>
-            <rect x={31 + i * 20} y="80" width="17" height="17" rx="2.5" fill={botEdge[i]} stroke="#ffffff" strokeWidth="0.8" />
-            <rect x={31 + i * 20} y="102" width="17" height="7" rx="1.5" fill={botRim[i]} />
-          </g>
-        ))}
+        {[first, second].map(({ slot, pieces }, side) =>
+          pieces.map((piece, i) =>
+            [...piece].map((colour, k) => {
+              const inner = slot[k] === shared;
+              const along = 27 + (vertical ? 2 - i : i) * 23;
+              const across = side === 0 ? (inner ? 29 : 17) : inner ? 71 : 95;
+              const depth = inner ? 20 : 8;
+              return (
+                <rect
+                  key={`${side}-${i}-${k}`}
+                  x={vertical ? across : along}
+                  y={vertical ? along : across}
+                  width={vertical ? depth : 20}
+                  height={vertical ? 20 : depth}
+                  rx="2"
+                  fill={faceFill[colour]}
+                />
+              );
+            })
+          )
+        )}
       </svg>
     );
   }
@@ -910,128 +834,125 @@ export const PuzzleCaseDiagram: FC<{
     );
   }
 
-  // SKEWB DIAMOND-CUT CASE DIAGRAM
+  // SKEWB: TOP FACE WITH THE UPPER STICKERS OF THE FOUR SIDES
   if (visual.kind === 'skewb-case') {
-    const Y = '#facc15';
-    const D = '#263346';
-    const G = '#22c55e';
-    const B = '#3b82f6';
-    const R = '#ef4444';
-
-    const allTopCorners =
-      visual.submode === 'u-center' || visual.submode === 'h-center' || visual.submode === 'z-center';
-    const isPeanut =
-      visual.submode === 'peanut' || visual.submode === 'peanut-opp' || visual.submode === 'peanut-adj';
-
-    const cornersTop = allTopCorners
-      ? [Y, Y, Y, Y]
-      : isPeanut
-      ? [Y, D, Y, D]
-      : [D, D, D, D];
-
-    const centerFill =
-      visual.submode === 'u-center'
-        ? G
-        : visual.submode === 'pi-opp' || visual.submode === 'peanut-opp'
-        ? R
-        : visual.submode === 'pi-adj' || visual.submode === 'peanut-adj'
-        ? B
-        : Y;
-
+    const [centre, ...corners] = visual.top;
+    const cornerPts = ['24,24 58,24 24,58', '96,24 96,58 62,24', '96,96 62,96 96,62', '24,96 24,62 58,96'];
     return (
       <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-        <rect x="20" y="20" width="80" height="80" rx="6" fill="#0f172a" stroke="#1e293b" strokeWidth="2" />
-        <polygon points="22,22 58,22 22,58" fill={cornersTop[0]} stroke="#0f172a" strokeWidth="1.5" />
-        <polygon points="98,22 62,22 98,58" fill={cornersTop[1]} stroke="#0f172a" strokeWidth="1.5" />
-        <polygon points="98,98 62,98 98,62" fill={cornersTop[2]} stroke="#0f172a" strokeWidth="1.5" />
-        <polygon points="22,98 58,98 22,62" fill={cornersTop[3]} stroke="#0f172a" strokeWidth="1.5" />
-        <polygon points="60,23 97,60 60,97 23,60" fill={centerFill} stroke="#0f172a" strokeWidth="2" />
-
-        {(visual.submode === 'pi' || visual.submode === 'pi-opp' || visual.submode === 'pi-adj') && (
-          <>
-            <rect x="11" y="24" width="6" height="26" rx="2" fill={Y} />
-            <rect x="11" y="70" width="6" height="26" rx="2" fill={Y} />
-            <rect x="70" y="11" width="26" height="6" rx="2" fill={Y} />
-            <rect x="70" y="103" width="26" height="6" rx="2" fill={Y} />
-          </>
-        )}
-        {visual.submode === 'u-center' && (
-          <line x1="60" y1="98" x2="60" y2="22" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
-        )}
-        {visual.submode === 'h-center' && (
-          <>
-            <line x1="24" y1="60" x2="96" y2="60" stroke="#06b6d4" strokeWidth="3" strokeLinecap="round" />
-            <line x1="60" y1="24" x2="60" y2="96" stroke="#06b6d4" strokeWidth="3" strokeLinecap="round" />
-          </>
-        )}
-        {visual.submode === 'z-center' && (
-          <>
-            <line x1="60" y1="96" x2="96" y2="60" stroke="#f97316" strokeWidth="3" strokeLinecap="round" />
-            <line x1="24" y1="60" x2="60" y2="24" stroke="#f97316" strokeWidth="3" strokeLinecap="round" />
-          </>
+        <rect x="21" y="21" width="78" height="78" rx="5" fill="#0f172a" stroke="#1e293b" strokeWidth="2" />
+        {corners.map((colour, i) => (
+          <polygon key={i} points={cornerPts[i]} fill={faceFill[colour]} stroke="#0f172a" strokeWidth="1.5" />
+        ))}
+        <polygon points="60,25 95,60 60,95 25,60" fill={faceFill[centre]} stroke="#0f172a" strokeWidth="2" />
+        {visual.sides.map((side, face) =>
+          [...side].map((colour, i) => {
+            const along = [24, 47, 80][i];
+            const length = i === 1 ? 26 : 16;
+            const across = face === 0 || face === 3 ? 8 : 103;
+            const horizontal = face % 2 === 0;
+            return (
+              <rect
+                key={`${face}-${i}`}
+                x={horizontal ? along : across}
+                y={horizontal ? across : along}
+                width={horizontal ? length : 9}
+                height={horizontal ? 9 : length}
+                rx="2"
+                fill={faceFill[colour]}
+              />
+            );
+          })
         )}
       </svg>
     );
   }
 
-  // SQUARE-1 12-SECTOR SLICE DIAGRAM
+  // SQUARE-1: BOTH LAYERS IN THEIR REAL SHAPE, EACH SEEN FROM OUTSIDE
   if (visual.kind === 'sq1-case') {
-    const pieces: number[] =
-      visual.submode === 'scallop' || visual.submode === 'scallop-kite'
-        ? [1, 1, 1, 1, 2, 2, 2, 2]
-        : visual.submode === 'kite'
-        ? [2, 2, 1, 1, 2, 2, 1, 1]
-        : visual.submode === 'barrel'
-        ? [1, 1, 2, 2, 1, 1, 2, 2]
-        : visual.submode === 'shield'
-        ? [1, 1, 2, 1, 1, 2, 2, 2]
-        : visual.submode === 'fist'
-        ? [1, 1, 2, 1, 2, 1, 2, 2]
-        : [2, 1, 2, 1, 2, 1, 2, 1];
-
-    let curDeg = -75;
-    const sectors = pieces.map((w, idx) => {
-      const span = w * 30;
-      const a1 = (curDeg * Math.PI) / 180;
-      const a2 = ((curDeg + span - 2) * Math.PI) / 180;
-      curDeg += span;
-      const r = w === 2 ? 46 : 38;
-      const p1: Pt = [60 + r * Math.cos(a1), 60 + r * Math.sin(a1)];
-      const p2: Pt = [60 + r * Math.cos(a2), 60 + r * Math.sin(a2)];
-      const isSwapped =
-        (visual.submode === 'co-11' && idx === 2) ||
-        (visual.submode === 'co-adj' && (idx === 0 || idx === 2)) ||
-        (visual.submode === 'co-diag' && (idx === 0 || idx === 4)) ||
-        (visual.submode === 'eo-11' && idx === 1) ||
-        (visual.submode === 'eo-adj' && (idx === 1 || idx === 3)) ||
-        (visual.submode === 'eo-opp' && (idx === 1 || idx === 5)) ||
-        (visual.submode === 'eo-all' && w === 1);
-      const fill = isSwapped ? '#f8fafc' : w === 2 ? '#facc15' : '#fde047';
-      return { pts: ptsToSvg([[60, 60], p1, p2]), fill };
-    });
+    const { show } = visual;
+    const edgeRadius = 20 / Math.cos(Math.PI / 12);
+    const cornerRadius = 20 * Math.SQRT2;
+    const layer = (pieces: string, cx: number, cy: number, startDeg: number) => {
+      const at = (deg: number, radius: number): Pt => [
+        cx + radius * Math.cos((deg * Math.PI) / 180),
+        cy + radius * Math.sin((deg * Math.PI) / 180),
+      ];
+      const rim = (a: Pt, b: Pt): Pt[] => {
+        const grow = ([x, y]: Pt, k: number): Pt => [cx + (x - cx) * k, cy + (y - cy) * k];
+        return [grow(a, 1.05), grow(b, 1.05), grow(b, 1.24), grow(a, 1.24)];
+      };
+      let deg = startDeg;
+      return pieces.split(' ').map((piece) => {
+        const isCorner = piece.length === 3;
+        const from = deg;
+        deg += isCorner ? 60 : 30;
+        const a = at(from, edgeRadius);
+        const b = at(deg, edgeRadius);
+        const tip = at(from + 30, cornerRadius);
+        const neutral = isCorner ? '#94a3b8' : '#e2e8f0';
+        const fill =
+          show === 'shape' ? neutral : show === 'corners' && !isCorner ? '#334155' : SQ1_FILL[piece[0]];
+        // Going clockwise, a corner shows the side it shares with the previous edge first
+        const order = SQ1_SIDES[piece[0]];
+        const sides = isCorner
+          ? order[(order.indexOf(piece[1]) + 1) % 4] === piece[2]
+            ? [piece[1], piece[2]]
+            : [piece[2], piece[1]]
+          : [piece[1]];
+        const rims =
+          show === 'perm' || (show === 'perm-corners' && isCorner)
+            ? isCorner
+              ? [
+                  { side: sides[0], pts: rim(a, tip) },
+                  { side: sides[1], pts: rim(tip, b) },
+                ]
+              : [{ side: sides[0], pts: rim(a, b) }]
+            : [];
+        return (
+          <g key={piece}>
+            <polygon
+              points={ptsToSvg(isCorner ? [[cx, cy], a, tip, b] : [[cx, cy], a, b])}
+              fill={fill}
+              stroke="#0f172a"
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+            {rims.map(({ side, pts }) => (
+              <polygon key={side} points={ptsToSvg(pts)} fill={SQ1_FILL[side]} />
+            ))}
+          </g>
+        );
+      });
+    };
+    const cut = (cx: number, cy: number, deg: number) => {
+      const dx = 37 * Math.cos((deg * Math.PI) / 180);
+      const dy = 37 * Math.sin((deg * Math.PI) / 180);
+      return (
+        <line
+          x1={cx - dx}
+          y1={cy - dy}
+          x2={cx + dx}
+          y2={cy + dy}
+          stroke="#e11d48"
+          strokeWidth="1.6"
+          strokeDasharray="4 2"
+        />
+      );
+    };
 
     return (
       <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-        <circle cx="60" cy="60" r="50" fill="#0f172a" stroke="#1e293b" strokeWidth="2" />
-        {sectors.map((s, i) => (
-          <polygon key={i} points={s.pts} fill={s.fill} stroke="#0f172a" strokeWidth="1.8" />
-        ))}
-        <line x1="47" y1="12" x2="73" y2="108" stroke="#06b6d4" strokeWidth="2.4" strokeDasharray="4 2" />
-        {(visual.submode === 'cp-jj' || visual.submode === 'cp-jtop' || visual.submode === 'cp-jn') && (
-          <line x1="36" y1="36" x2="84" y2="36" stroke="#ef4444" strokeWidth="3.5" strokeLinecap="round" />
-        )}
-        {(visual.submode === 'cp-ntop' || visual.submode === 'cp-nn') && (
-          <line x1="34" y1="34" x2="86" y2="86" stroke="#ef4444" strokeWidth="3.5" strokeLinecap="round" />
-        )}
-        {(visual.submode === 'ep-adj' || visual.submode === 'ep-parity') && (
-          <line x1="60" y1="24" x2="88" y2="58" stroke="#ef4444" strokeWidth="3.5" strokeLinecap="round" />
-        )}
-        {(visual.submode === 'ep-opp' || visual.submode === 'ep-zh') && (
-          <line x1="60" y1="22" x2="60" y2="98" stroke="#ef4444" strokeWidth="3.5" strokeLinecap="round" />
-        )}
-        {(visual.submode === 'ep-ua' || visual.submode === 'ep-ub') && (
-          <polygon points="60,24 90,60 60,94" fill="none" stroke="#06b6d4" strokeWidth="3" strokeLinejoin="round" />
-        )}
+        {layer(visual.top, 35, 38, 105)}
+        {cut(35, 38, 105)}
+        {layer(visual.bottom, 85, 82, 255)}
+        {cut(85, 82, 75)}
+        <text x="82" y="26" textAnchor="middle" fill="#cbd5e1" fontSize="12" fontWeight="bold">
+          U
+        </text>
+        <text x="38" y="104" textAnchor="middle" fill="#cbd5e1" fontSize="12" fontWeight="bold">
+          D
+        </text>
       </svg>
     );
   }

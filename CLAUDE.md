@@ -44,10 +44,13 @@ The app has two parallel halves with separate data models, storage and scramble 
 - `SupportedPuzzleId` is declared in `Rubik3DViewer.tsx` and is used as the `cubing` puzzle ID and the `:cubeId` URL segment.
 - Define cases with `createCase(puzzleId, input)` from `src/data/cubes/helpers.ts`. It derives `setup` as the inverse of `algorithm` when omitted and fills the alias fields (`alg`, `recognitionCue`, `tip`).
 - A case `id` is both its URL slug and its learning-progress key, so renaming one breaks links and loses saved progress.
-- `visual` is a discriminated union (`CaseVisualSpec`) rendered as SVG by `PuzzleCaseDiagram` in `MultiPuzzleDiagram.tsx`. `2x2-iso` and `3x3-iso` diagrams are computed from the algorithm by `cube3x3Simulator.ts`; the other kinds are drawn from hand-specified submodes or parameters, so a new submode needs both a type entry and a rendering branch.
+- `visual` is a discriminated union (`CaseVisualSpec`) rendered as SVG by `PuzzleCaseDiagram` in `MultiPuzzleDiagram.tsx`. `2x2-iso` and `3x3-iso` diagrams are computed from the algorithm by `cube3x3Simulator.ts`; the other kinds are drawn from hand-specified submodes or parameters, so a new submode needs both a type entry and a rendering branch. `rims` (4x4 PLL), `centers`/`edges` (5x5), `top`/`sides` (Skewb) and `top`/`bottom` (Square-1) are literal stickers or pieces: compute them from the state after `setup`, not after `algorithm`. The two differ unless the algorithm is its own inverse. `pyraminx-l4e` and `poly-variant` are only category pictograms.
 - Double turns are self-inverse only on NxN cubes; on Megaminx/Kilominx the inverse of `U2` is `U2'`.
 - Notation differs by puzzle (Square-1 `(u, d) /`, Clock `+`/`-` and pins, Megaminx `++`/`--`, lowercase tips on Pyraminx). Inversion, tokenizing and move explanations branch on puzzle ID in `multiPuzzleScrambler.ts` and `notationExplainer.ts`. Never use the 3x3 `invertAlgorithm` for other puzzles.
 - `2R` is the second slice alone; both layers together is `r` (`Uw` is invalid on `master_tetraminx`). On Master Pyraminx only the lowercase moves keep paired edges together.
+- Skewb letters are the `cubing` ones: each turns half the cube around a corner (top `F` = UFR, `UR` = UBR, `U` = UBL, `UL` = UFL; bottom `D` = DFR, `R` = DBR, `B` = DBL, `L` = DFL). Case algorithms use only the top four, so the bottom layer stays solved.
+- Square-1: every `/` must be legal in the actual shape, and an odd number of slices flips the middle layer, so cases outside CS need an even count. The front is red. Piece lists run clockwise from the slice line, each layer seen from outside.
+- Clock has no notation for three raised pins, and two raised pins always turn together.
 - Check a new or changed algorithm against the `cubing` kpuzzle before describing it (`algToTransformation`): the recognition text, arrows and `corners` mask must match the setup state. In Kilominx, Megaminx and FTO texts, "A → B" means the piece at A has to go to B, and clockwise is seen from above.
 - `megaminx-ll` corners run clockwise from the back corner (index 2 is front-right, 3 front-left). Values: 1 oriented, 0 twisted, 2/3 twisted with the top colour on the corner's right/left side. `cornerMoves` draws arrows.
 - Adding a puzzle touches `SupportedPuzzleId`, a data file registered in `PUZZLE_CATALOG`, `generatePuzzleScramble`, `PuzzleEmblemIcon`, and `notationExplainer.ts` if its notation is new.
@@ -65,7 +68,7 @@ The app has two parallel halves with separate data models, storage and scramble 
 
 ### Bottom color orientation
 
-`CubeSettingsContext` stores the user's bottom color (`white` by default). `cubing` starts with white on top, so white-bottom means prefixing the setup with `z2`. Use `orientSetup(puzzleId, setup)` for any catalog puzzle (it leaves non-cubic puzzles alone) and `getSetupWithBottomColor` when the puzzle is always 3x3. The 2D diagrams apply the same rule separately, so keep them consistent with the 3D view.
+`CubeSettingsContext` stores the user's bottom color (`white` by default). `cubing` starts with white on top, so white-bottom means prefixing the setup with `z2`. Use `orientSetup(puzzleId, setup)` for any catalog puzzle (it covers the NxN cubes and Skewb and leaves the rest alone) and `getSetupWithBottomColor` when the puzzle is always 3x3. The 2D diagrams apply the same rule separately (`faceFill` in `MultiPuzzleDiagram.tsx` for 4x4, 5x5 and Skewb), so keep them consistent with the 3D view.
 
 ### Shared UI
 
