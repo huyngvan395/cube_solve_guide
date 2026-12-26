@@ -903,38 +903,8 @@ export const PuzzleCaseDiagram: FC<{
           );
         })}
 
-        {(visual.cycle === 'ep-3' || visual.cycle === 'ep-3-ccw') && (
-          <polygon
-            points="60,34 84,65 54,84"
-            fill="none"
-            stroke={visual.cycle === 'ep-3' ? '#06b6d4' : '#38bdf8'}
-            strokeWidth="3"
-            strokeLinejoin="round"
-          />
-        )}
-        {(visual.cycle === 'ep-22-adj' || visual.cycle === 'ep-22-opp' || visual.cycle === 'ep-split') && (
-          <>
-            <line x1="40" y1="44" x2="80" y2="44" stroke="#06b6d4" strokeWidth="3" strokeLinecap="round" />
-            <line x1="44" y1="78" x2="76" y2="78" stroke="#f97316" strokeWidth="3" strokeLinecap="round" />
-          </>
-        )}
-        {visual.cycle === 'cp-3' && (
-          <polygon points="60,20 98,50 82,95" fill="none" stroke="#f43f5e" strokeWidth="3" strokeLinejoin="round" />
-        )}
-        {visual.cycle === 'cp-22' && (
-          <>
-            <line x1="25" y1="50" x2="95" y2="50" stroke="#f43f5e" strokeWidth="3" strokeLinecap="round" />
-            <line x1="36" y1="92" x2="84" y2="92" stroke="#a855f7" strokeWidth="3" strokeLinecap="round" />
-          </>
-        )}
-        {visual.cycle === 'cp-5' && (
-          <polygon
-            points="60,20 98,50 82,95 38,95 22,50"
-            fill="none"
-            stroke="#ec4899"
-            strokeWidth="2.8"
-            strokeDasharray="6 3"
-          />
+        {visual.cycle === 'ep-3' && (
+          <polygon points="60,34 84,65 54,84" fill="none" stroke="#06b6d4" strokeWidth="3" strokeLinejoin="round" />
         )}
       </svg>
     );
