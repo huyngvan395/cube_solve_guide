@@ -267,7 +267,12 @@ export function generatePuzzleScramble(puzzleId: SupportedPuzzleId): string {
       );
 
     case 'redi_cube':
-      return randomNonRepeatingMoves([['R'], ['L'], ['U'], ['F'], ['B'], ['D']], ['', "'"], 16);
+      // One letter per corner: leaving out UR and UL would never turn those two corners.
+      return randomNonRepeatingMoves(
+        [['R'], ['L'], ['U'], ['F'], ['B'], ['D'], ['UR'], ['UL']],
+        ['', "'"],
+        16
+      );
 
     case 'master_tetraminx':
       return randomNonRepeatingMoves(

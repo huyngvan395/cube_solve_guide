@@ -32,7 +32,8 @@ const SPECIAL_PUZZLE_NOTATIONS = [
     puzzle: 'Skewb & Redi Cube (Trục Góc 120°)',
     items: [
       { sym: "R, L, U, B (hoặc r, l, b)", desc: 'Skewb: xoay nửa khối qua trục góc 120° (Sledge: R\' L R L\', Hedge: L R\' L\' R).' },
-      { sym: 'F, D, UR, UL', desc: 'Redi Cube & Skewb mở rộng: xoay 120° quanh các đỉnh góc Trước, Sau-Phải, Sau-Trái.' },
+      { sym: 'F, UR, UL, U', desc: 'Redi Cube: xoay 120° một đỉnh trên. F là đỉnh Trước-Phải, UR Sau-Phải, UL Trước-Trái, U Sau-Trái.' },
+      { sym: 'D, R, L, B', desc: 'Redi Cube: xoay 120° một đỉnh dưới. D nằm dưới F, R dưới UR, L dưới UL, B dưới U.' },
     ],
   },
   {

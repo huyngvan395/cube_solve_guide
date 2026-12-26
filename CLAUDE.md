@@ -58,6 +58,7 @@ The app has two parallel halves with separate data models, storage and scramble 
 - A new dynamic prop must be added to the constructor, the diff effect, both `prevPropsRef` objects and the dependency array. `hintFacelets` and `backView` are applied only at mount.
 - Drive playback from parents through `Rubik3DViewerHandle` (`addMove`, `play`, `stepForward`, ...).
 - `experimentalStickering` masks apply only to `3x3x3`.
+- `cubing` has no 3D model for the Redi Cube and forces the ID `redi_cube` to 2D. `src/utils/rediCube3D.ts` registers `redi_cube_3d` (same moves and net, plus a hand-built model), and the viewer swaps the ID in. Redi letters are corners with `F` as the front corner: top `F UR UL U`, bottom `D R L B`. Its edges can never flip in place, so there are no flip cases. Clock and Square-1 are still 2D only.
 
 ### Bottom color orientation
 

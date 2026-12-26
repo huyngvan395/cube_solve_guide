@@ -23,6 +23,18 @@ const FACE_VI: Record<string, string> = {
   UL: 'Đỉnh Trên-Trái (UL)',
 };
 
+/** On the Redi Cube every letter names a corner, seen with the front corner F facing you. */
+const REDI_CORNER_VI: Record<string, string> = {
+  F: 'Đỉnh Trên-Trước-Phải',
+  UR: 'Đỉnh Trên-Sau-Phải',
+  UL: 'Đỉnh Trên-Trước-Trái',
+  U: 'Đỉnh Trên-Sau-Trái',
+  D: 'Đỉnh Dưới-Trước-Phải',
+  R: 'Đỉnh Dưới-Sau-Phải',
+  L: 'Đỉnh Dưới-Trước-Trái',
+  B: 'Đỉnh Dưới-Sau-Trái',
+};
+
 const CLOCK_PIN_VI: Record<string, string> = {
   UR: 'Chốt Pin Trên-Phải (UR)',
   DR: 'Chốt Pin Dưới-Phải (DR)',
@@ -247,10 +259,13 @@ export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): To
         : '90° thuận chiều kim đồng hồ';
     }
 
+    const place =
+      (puzzleId === 'redi_cube' ? REDI_CORNER_VI[face] : FACE_VI[face]) || `Mặt ${face}`;
+
     return {
       token: t,
-      title: `${FACE_VI[face] || `Mặt ${face}`} (${t})`,
-      detail: `Nhìn thẳng vào ${FACE_VI[face] || `mặt ${face}`}, xoay ${angle}.`,
+      title: `${place} (${t})`,
+      detail: `Nhìn thẳng vào ${place}, xoay ${angle}.`,
     };
   }
 

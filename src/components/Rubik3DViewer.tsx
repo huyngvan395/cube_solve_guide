@@ -1,6 +1,7 @@
 import { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
 import { TwistyPlayer, type PuzzleID, type VisualizationFormat } from 'cubing/twisty';
 import { ErrorBoundary } from './ErrorBoundary';
+import { REDI_CUBE_3D_ID } from '../utils/rediCube3D';
 
 export type SupportedPuzzleId =
   | '2x2x2'
@@ -16,6 +17,10 @@ export type SupportedPuzzleId =
   | 'kilominx'
   | 'redi_cube'
   | 'master_tetraminx';
+
+/** The Redi Cube needs our own puzzle definition: the library's has no 3D model. */
+const toPlayerPuzzle = (puzzle: SupportedPuzzleId) =>
+  (puzzle === 'redi_cube' ? REDI_CUBE_3D_ID : puzzle) as PuzzleID;
 
 export interface Rubik3DViewerProps {
   puzzle?: SupportedPuzzleId;
@@ -119,7 +124,7 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
 
       try {
         const player = new TwistyPlayer({
-          puzzle: puzzle as PuzzleID,
+          puzzle: toPlayerPuzzle(puzzle),
           visualization,
           experimentalDragInput,
           experimentalMovePressInput,
@@ -204,7 +209,7 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
       // 0. Puzzle or Visualization update
       if (prev.puzzle !== puzzle) {
         try {
-          player.puzzle = puzzle as PuzzleID;
+          player.puzzle = toPlayerPuzzle(puzzle);
         } catch (err) {
           console.warn('Failed to set player.puzzle', err);
         }
