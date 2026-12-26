@@ -821,6 +821,13 @@ export const PuzzleCaseDiagram: FC<{
       const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
       return [60 + 23 * Math.cos(a), 62 + 23 * Math.sin(a)];
     });
+    const edgeMid = outer.map((v, i) =>
+      lerpPt(lerpPt(v, outer[(i + 1) % 5], 0.5), lerpPt(mid[i], mid[(i + 1) % 5], 0.5), 0.4)
+    );
+    const arrows = [
+      ...(visual.cornerMoves ?? []).map(([from, to]) => [outer[from], outer[to]]),
+      ...(visual.edgeMoves ?? []).map(([from, to]) => [edgeMid[from], edgeMid[to]]),
+    ];
 
     return (
       <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
@@ -878,15 +885,15 @@ export const PuzzleCaseDiagram: FC<{
             />
           );
         })}
-        {visual.cornerMoves?.map(([from, to]) => {
-          const a = lerpPt(outer[from], outer[to], 0.16);
-          const b = lerpPt(outer[from], outer[to], 0.84);
+        {arrows.map(([from, to], i) => {
+          const a = lerpPt(from, to, 0.16);
+          const b = lerpPt(from, to, 0.84);
           const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
           const ux = (b[0] - a[0]) / len;
           const uy = (b[1] - a[1]) / len;
           const base: Pt = [b[0] - ux * 9, b[1] - uy * 9];
           return (
-            <g key={`m-${from}-${to}`}>
+            <g key={`m-${i}`}>
               <line x1={a[0]} y1={a[1]} x2={base[0]} y2={base[1]} stroke="#e11d48" strokeWidth="3" />
               <polygon
                 points={ptsToSvg([b, [base[0] - uy * 5, base[1] + ux * 5], [base[0] + uy * 5, base[1] - ux * 5]])}
