@@ -1,12 +1,18 @@
 import { createContext, useContext, useState, type ReactNode, type FC } from 'react';
 
+import type { SupportedPuzzleId } from '../components/Rubik3DViewer';
+
 export type BottomColor = 'white' | 'yellow';
 
 interface CubeSettingsContextType {
   bottomColor: BottomColor;
   setBottomColor: (color: BottomColor) => void;
   getSetupWithBottomColor: (baseSetup?: string) => string;
+  /** Applies the bottom colour to NxN cubes and leaves every other puzzle untouched. */
+  orientSetup: (puzzleId: SupportedPuzzleId, baseSetup?: string) => string;
 }
+
+const CUBIC_IDS: SupportedPuzzleId[] = ['2x2x2', '3x3x3', '4x4x4', '5x5x5'];
 
 const CubeSettingsContext = createContext<CubeSettingsContextType | undefined>(undefined);
 
@@ -44,12 +50,16 @@ export const CubeSettingsProvider: FC<{ children: ReactNode }> = ({ children }) 
     return cleanSetup;
   };
 
+  const orientSetup = (puzzleId: SupportedPuzzleId, baseSetup = ''): string =>
+    CUBIC_IDS.includes(puzzleId) ? getSetupWithBottomColor(baseSetup) : baseSetup;
+
   return (
     <CubeSettingsContext.Provider
       value={{
         bottomColor,
         setBottomColor,
         getSetupWithBottomColor,
+        orientSetup,
       }}
     >
       {children}

@@ -1,5 +1,8 @@
 import type { SupportedPuzzleId } from '../components/Rubik3DViewer';
 
+// Only on cubes is a double turn its own inverse: a Megaminx U2 is 144°, so it needs U2'.
+const HALF_TURN_PUZZLES: SupportedPuzzleId[] = ['2x2x2', '3x3x3', '4x4x4', '5x5x5'];
+
 /**
  * Inverts an algorithm string accurately for ANY supported Rubik / Twisty puzzle
  * (including 2x2-5x5 wide/slice moves, Square-1 (u, d) / notation, Clock +/- & y2, Megaminx ++/--).
@@ -37,6 +40,8 @@ export function invertPuzzleAlg(puzzleId: SupportedPuzzleId, algStr: string): st
       .join(' ');
   }
 
+  const halfTurns = HALF_TURN_PUZZLES.includes(puzzleId);
+
   return algStr
     .replace(/[()[\]{}]/g, ' ')
     .trim()
@@ -47,7 +52,7 @@ export function invertPuzzleAlg(puzzleId: SupportedPuzzleId, algStr: string): st
       if (tok.endsWith('++')) return `${tok.slice(0, -2)}--`;
       if (tok.endsWith('--')) return `${tok.slice(0, -2)}++`;
       if (tok.endsWith("2'")) return `${tok.slice(0, -2)}2`;
-      if (tok.endsWith('2')) return tok;
+      if (tok.endsWith('2')) return halfTurns ? tok : `${tok}'`;
       if (tok.endsWith("'")) return tok.slice(0, -1);
       return `${tok}'`;
     })
@@ -307,6 +312,17 @@ export function saveMultiPuzzleSolve(record: MultiPuzzleSolveRecord): MultiPuzzl
     return updated.filter((s) => s.puzzleId === record.puzzleId);
   } catch {
     return [];
+  }
+}
+
+export function deleteMultiPuzzleSolve(id: string): void {
+  try {
+    localStorage.setItem(
+      MULTI_SOLVES_KEY,
+      JSON.stringify(getMultiPuzzleSolves().filter((s) => s.id !== id))
+    );
+  } catch {
+    // ignore
   }
 }
 

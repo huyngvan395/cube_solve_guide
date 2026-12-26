@@ -34,19 +34,16 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="w-full h-full min-h-[200px] flex flex-col items-center justify-center p-6 bg-slate-950/80 border border-red-500/30 rounded-2xl text-center">
-          <AlertTriangle className="w-10 h-10 text-amber-400 mb-2 animate-bounce" />
-          <h4 className="text-sm font-bold text-white mb-1">
+        <div className="flex h-full min-h-[200px] w-full flex-col items-center justify-center gap-2 p-6 text-center">
+          <AlertTriangle className="h-8 w-8 text-warn" />
+          <h4 className="text-sm font-semibold text-ink">
             {this.props.fallbackTitle || 'Không thể khởi tạo khối 3D'}
           </h4>
-          <p className="text-xs text-slate-400 max-w-sm mb-4">
-            {this.state.error?.message || 'Đã xảy ra sự cố đồ họa WebGL/3D.'}
+          <p className="max-w-sm text-[13px] text-muted">
+            {this.state.error?.message || 'Trình duyệt gặp sự cố đồ họa WebGL.'}
           </p>
-          <button
-            onClick={this.handleReset}
-            className="px-3.5 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs rounded-xl flex items-center gap-1.5 shadow transition-all"
-          >
-            <RotateCcw size={14} /> Thử tải lại khối
+          <button type="button" onClick={this.handleReset} className="btn btn-sm btn-secondary mt-2">
+            <RotateCcw size={14} /> Tải lại khối
           </button>
         </div>
       );

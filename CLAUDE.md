@@ -1,0 +1,81 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Commands
+
+```bash
+npm install
+npm run dev        # Vite dev server, http://localhost:5173/
+npm run build      # tsc -b && vite build
+npx tsc -b         # type-check only (faster than a full build)
+npm run lint       # oxlint; npx oxlint <path> for a single file
+npm run preview    # serve dist/
+```
+
+There is no test framework. Type-check, lint and the browser are the only verification. Lint exits 0 with three known warnings (`no-constant-condition`, `exhaustive-deps` in `Rubik3DViewer`, `only-export-components`); add none.
+
+`tsconfig.app.json` enables `verbatimModuleSyntax` (use `import type`), `erasableSyntaxOnly` (no enums or parameter properties) and `noUnusedLocals`/`noUnusedParameters`, all of which fail the build.
+
+## What this is
+
+A client-only React 19 + Vite + Tailwind 3 speedcubing trainer. There is no backend: all state is in `localStorage`. It deploys to Vercel, where `vercel.json` rewrites every path to `index.html` for `BrowserRouter`. UI copy and case descriptions are in Vietnamese; the theme is dark only.
+
+## Architecture
+
+The app has two parallel halves with separate data models, storage and scramble code:
+
+| | CFOP trainer (3x3 only) | Multi-puzzle catalog (13 puzzles) |
+|---|---|---|
+| Routes | `/cfop/:section` (`cross`, `f2l`, `oll-pll`, `timer`) | `/cubes/:cubeId`, plus `/cases`, `/cases/:caseId`, `/simulator`, `/timer` |
+| UI | `src/components/modules/*`, switched by `CfopPage`; F2L, OLL and PLL are configurations of `CaseTrainer` | `src/pages/Cube*Page.tsx`, `CaseDetailPage` |
+| Data | `src/data/{f2l,oll,pll}.ts` (41 + 57 + 21 cases) | `src/data/cubes/*.ts` (one `PuzzleCatalogItem` each) |
+| Types | `src/types/cfop.ts` | `src/types/cubes.ts` |
+| Inversion | `invertAlgorithm` in `scrambleGenerator.ts` | `invertPuzzleAlg` in `multiPuzzleScrambler.ts` |
+| Scrambles | `cubeScrambler.ts` | `generatePuzzleScramble` in `multiPuzzleScrambler.ts` |
+| Solve history | `sub15_cfop_solves_v1` via `storage.ts` | `multi_rubik_solves_v1` via `multiPuzzleScrambler.ts` |
+
+`/cubes/3x3x3` holds only the 16 two-look last-layer cases; the full CFOP sets live on the `/cfop` side. `HomePage` and `SearchDialog` (Ctrl+K) combine both halves. CFOP cases are addressable by query: `/cfop/f2l?case=1`, `/cfop/oll-pll?case=1`, `/cfop/oll-pll?tab=pll&case=T`, `?tab=quiz`.
+
+`src/components/modules/MultiRubikHub.tsx` is not imported anywhere: the routed `Cube*Page` files cover the multi-puzzle UI. `src/data/puzzles.ts` is a re-export used only by it. Make multi-puzzle changes in the pages.
+
+### Puzzle catalog
+
+- `SupportedPuzzleId` is declared in `Rubik3DViewer.tsx` and is used as the `cubing` puzzle ID and the `:cubeId` URL segment.
+- Define cases with `createCase(puzzleId, input)` from `src/data/cubes/helpers.ts`. It derives `setup` as the inverse of `algorithm` when omitted and fills the alias fields (`alg`, `recognitionCue`, `tip`).
+- A case `id` is both its URL slug and its learning-progress key, so renaming one breaks links and loses saved progress.
+- `visual` is a discriminated union (`CaseVisualSpec`) rendered as SVG by `PuzzleCaseDiagram` in `MultiPuzzleDiagram.tsx`. `2x2-iso` and `3x3-iso` diagrams are computed from the algorithm by `cube3x3Simulator.ts`; the other kinds are drawn from hand-specified submodes or parameters, so a new submode needs both a type entry and a rendering branch.
+- Double turns are self-inverse only on NxN cubes; on Megaminx/Kilominx the inverse of `U2` is `U2'`.
+- Notation differs by puzzle (Square-1 `(u, d) /`, Clock `+`/`-` and pins, Megaminx `++`/`--`, lowercase tips on Pyraminx). Inversion, tokenizing and move explanations branch on puzzle ID in `multiPuzzleScrambler.ts` and `notationExplainer.ts`. Never use the 3x3 `invertAlgorithm` for other puzzles.
+- Adding a puzzle touches `SupportedPuzzleId`, a data file registered in `PUZZLE_CATALOG`, `generatePuzzleScramble`, `PuzzleEmblemIcon`, and `notationExplainer.ts` if its notation is new.
+
+### 3D viewer
+
+`Rubik3DViewer` wraps the imperative `TwistyPlayer` from `cubing/twisty`. The player is created once on mount, and an effect then diffs props against `prevPropsRef` and assigns only what changed.
+
+- Only write to player properties; never read its getters. Previous values come from `prevPropsRef`. Playback state (playing, current move, alg) comes from `player.experimentalModel` listeners through `onPlayingChange`, `onLeafChange` and `onAlgChange`; do not guess it from timers.
+- To show an algorithm with controls, use `AlgPlayer`, which keeps the move strip in sync. It maps moves to tokens via `algTokens.ts` (a Square-1 `(u, d)` token is two moves).
+- A new dynamic prop must be added to the constructor, the diff effect, both `prevPropsRef` objects and the dependency array. `hintFacelets` and `backView` are applied only at mount.
+- Drive playback from parents through `Rubik3DViewerHandle` (`addMove`, `play`, `stepForward`, ...).
+- `experimentalStickering` masks apply only to `3x3x3`.
+
+### Bottom color orientation
+
+`CubeSettingsContext` stores the user's bottom color (`white` by default). `cubing` starts with white on top, so white-bottom means prefixing the setup with `z2`. Use `orientSetup(puzzleId, setup)` for any catalog puzzle (it leaves non-cubic puzzles alone) and `getSetupWithBottomColor` when the puzzle is always 3x3. The 2D diagrams apply the same rule separately, so keep them consistent with the 3D view.
+
+### Shared UI
+
+- Colours are the Tailwind tokens in `tailwind.config.js` (`page`, `surface`, `raised`, `line`, `ink`, `muted`, `faint`, `accent`, `good`, `warn`, `bad`). `good`/`warn`/`bad` are only for status. The old `slate`/`cyan` classes remain only in `MultiRubikHub`.
+- Component classes (`card`, `btn`, `chip`, `tab`, `field`, `alg`, `digits`) are in `src/index.css`; shared React controls are in `src/components/ui.tsx`.
+- Timers use `useSolveTimer` + `TimerStage` (Space or touch hold); case drills use `useDrill`. Global key handlers must call `ignoresShortcut(e)` first so they do not fire while typing or in a dialog.
+
+### Learning progress
+
+Both halves share one map (`sub15_cfop_learning_v1`) of `unlearned | learning | mastered`, with prefixed keys: `f2l-<id>`, `oll-<id>`, `pll-<id>`, and `multi-<caseId>` for catalog cases. Write through `saveCaseLearningState`, which dispatches `LEARNING_UPDATED_EVENT` so that `useLearningProgress` consumers update. That hook's `getStatus`/`setStatus` add the `multi-` prefix themselves.
+
+### Data and timing conventions
+
+- The README sets a "Zero-Truncation Policy": case datasets stay complete, so never shorten or stub them when editing.
+- `sub15_cfop_solves_v1` also holds drill attempts, with ids prefixed `cross-`, `f2l-`, `oll-` or `pll-`. Use `getFullSolves()` for records, averages and history.
+- Sub-15 split targets are in `SUB_15_BENCHMARKS` (Cross 1.8s, F2L 7.5s, OLL 2.5s, PLL 3.2s) and drive the bottleneck diagnosis in `computeStats`.
+- Sounds are synthesized with the Web Audio API in `src/utils/audio.ts`; there are no audio assets.

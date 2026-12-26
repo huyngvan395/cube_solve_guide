@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { LearningState } from '../types/cfop';
 import {
   getStoredLearningMap,
@@ -16,33 +16,33 @@ export function useLearningProgress() {
   );
 
   useEffect(() => {
-    const onCustomUpdate = () => setLearningMap({ ...getStoredLearningMap() });
-    const onStorageUpdate = () => setLearningMap({ ...getStoredLearningMap() });
-
-    window.addEventListener(LEARNING_UPDATED_EVENT, onCustomUpdate);
-    window.addEventListener('storage', onStorageUpdate);
+    const refresh = () => setLearningMap({ ...getStoredLearningMap() });
+    window.addEventListener(LEARNING_UPDATED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
     return () => {
-      window.removeEventListener(LEARNING_UPDATED_EVENT, onCustomUpdate);
-      window.removeEventListener('storage', onStorageUpdate);
+      window.removeEventListener(LEARNING_UPDATED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
     };
   }, []);
 
-  const getStatus = (caseId: string): LearningState => {
-    return learningMap[getCaseStorageKey(caseId)] || 'unlearned';
-  };
+  /** Status for a full storage key: `f2l-1`, `oll-21`, `pll-T` or `multi-<caseId>`. */
+  const getKeyStatus = useCallback(
+    (key: string): LearningState => learningMap[key] || 'unlearned',
+    [learningMap]
+  );
+  const setKeyStatus = useCallback((key: string, state: LearningState) => {
+    setLearningMap({ ...saveCaseLearningState(key, state) });
+  }, []);
 
-  const setStatus = (caseId: string, state: LearningState) => {
-    const updated = saveCaseLearningState(getCaseStorageKey(caseId), state);
-    setLearningMap({ ...updated });
-  };
+  /** Status for a catalog case id (adds the `multi-` prefix). */
+  const getStatus = useCallback(
+    (caseId: string) => getKeyStatus(getCaseStorageKey(caseId)),
+    [getKeyStatus]
+  );
+  const setStatus = useCallback(
+    (caseId: string, state: LearningState) => setKeyStatus(getCaseStorageKey(caseId), state),
+    [setKeyStatus]
+  );
 
-  const cycleStatus = (caseId: string): LearningState => {
-    const current = getStatus(caseId);
-    const next: LearningState =
-      current === 'unlearned' ? 'learning' : current === 'learning' ? 'mastered' : 'unlearned';
-    setStatus(caseId, next);
-    return next;
-  };
-
-  return { learningMap, getStatus, setStatus, cycleStatus };
+  return { learningMap, getKeyStatus, setKeyStatus, getStatus, setStatus };
 }

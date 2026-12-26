@@ -1,6 +1,8 @@
 // Comprehensive WCA Algorithm Inverter & Setup Scramble Generator
 
 export const AUF_OPTIONS = ['', 'U', "U'", 'U2'] as const;
+// Index = number of clockwise quarter turns.
+const AUF_QUARTERS: AUFOption[] = ['', 'U', 'U2', "U'"];
 export type AUFOption = (typeof AUF_OPTIONS)[number];
 
 /**
@@ -45,6 +47,18 @@ export function invertAlgorithm(alg: string): string {
 export function getRandomAUF(): AUFOption {
   const index = Math.floor(Math.random() * AUF_OPTIONS.length);
   return AUF_OPTIONS[index];
+}
+
+/**
+ * Puts a U turn in front of an algorithm, merging it with a leading U turn ("U2" + "U R" -> "U' R").
+ */
+export function prependUTurn(turn: AUFOption, alg: string): string {
+  if (!turn) return alg;
+  const [first, ...rest] = alg.trim().split(/\s+/);
+  const quarter = (move: string) => AUF_QUARTERS.indexOf(move.replace("2'", '2') as AUFOption);
+  if (quarter(first) < 1) return `${turn} ${alg}`;
+  const merged = AUF_QUARTERS[(quarter(turn) + quarter(first)) % 4];
+  return [merged, ...rest].filter(Boolean).join(' ');
 }
 
 export interface SetupScrambleResult {

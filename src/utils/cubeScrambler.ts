@@ -68,15 +68,23 @@ export function generateCrossChallenge(movesCount: number = 6): CrossChallenge {
   const crossFaces = ['D', 'R', 'L', 'F', 'B'];
   const scrambleMoves: string[] = [];
   let lastFace = -1;
+  let secondLastFace = -1;
+  // R/L and F/B turns commute, so "R2 L2 R'" would collapse into fewer moves than promised.
+  const sameAxis = (a: number, b: number) =>
+    a > 0 && b > 0 && Math.floor((a - 1) / 2) === Math.floor((b - 1) / 2);
 
   for (let i = 0; i < count; i++) {
     let faceIdx: number;
     do {
       faceIdx = Math.floor(Math.random() * crossFaces.length);
-    } while (faceIdx === lastFace);
+    } while (
+      faceIdx === lastFace ||
+      (faceIdx === secondLastFace && sameAxis(faceIdx, lastFace))
+    );
 
     const mod = MODIFIERS[Math.floor(Math.random() * MODIFIERS.length)];
     scrambleMoves.push(`${crossFaces[faceIdx]}${mod}`);
+    secondLastFace = lastFace;
     lastFace = faceIdx;
   }
 

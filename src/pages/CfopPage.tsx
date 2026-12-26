@@ -1,73 +1,50 @@
 import type { FC } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Compass, Layers, Sparkles, Timer } from 'lucide-react';
 import { CrossTrainer } from '../components/modules/CrossTrainer';
 import { F2LTrainer } from '../components/modules/F2LTrainer';
 import { OLLPLLTrainer } from '../components/modules/OLLPLLTrainer';
 import { SplitTimer } from '../components/modules/SplitTimer';
-import { Breadcrumb } from '../components/Breadcrumb';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { NotFoundPage } from './NotFoundPage';
 
-type CfopSection = 'cross' | 'f2l' | 'oll-pll' | 'timer';
-
-const CFOP_TABS: Array<{ id: CfopSection; label: string; badge: string; icon: typeof Compass }> = [
-  { id: 'cross', label: 'Cross & Blind Cross', badge: '< 2.0s', icon: Compass },
-  { id: 'f2l', label: 'F2L Thực Chiến (41 Cases)', badge: '< 7.5s', icon: Layers },
-  { id: 'oll-pll', label: 'OLL (57) & PLL (21) + Quiz', badge: '78 Algs', icon: Sparkles },
-  { id: 'timer', label: 'Smart Split Timer', badge: 'Sub-15', icon: Timer },
+const SECTIONS = [
+  { id: 'cross', label: 'Cross', goal: 'dưới 2 giây', Component: CrossTrainer },
+  { id: 'f2l', label: 'F2L', goal: 'dưới 7,5 giây cho 4 cặp', Component: F2LTrainer },
+  { id: 'oll-pll', label: 'OLL & PLL', goal: 'dưới 5,7 giây cho cả hai', Component: OLLPLLTrainer },
+  { id: 'timer', label: 'Bấm giờ', goal: 'dưới 15 giây cho cả bài', Component: SplitTimer },
 ];
 
 export const CfopPage: FC = () => {
-  const { section } = useParams<{ section?: string }>();
-  const activeSection: CfopSection =
-    section === 'cross' || section === 'f2l' || section === 'oll-pll' || section === 'timer'
-      ? section
-      : 'f2l';
+  const { section } = useParams<{ section: string }>();
+  const active = SECTIONS.find((s) => s.id === section);
+  useDocumentTitle(active && `${active.label}, CFOP 3x3`);
 
-  const currentTab = CFOP_TABS.find((t) => t.id === activeSection) || CFOP_TABS[1];
+  if (!active) return <NotFoundPage />;
 
   return (
-    <div className="space-y-5">
-      <Breadcrumb
-        items={[
-          { label: 'Rubik 3x3x3', to: '/cubes/3x3x3' },
-          { label: 'Sub-15 CFOP', to: '/cfop/f2l' },
-          { label: currentTab.label },
-        ]}
-      />
-
-      {/* Sub-15 CFOP Module Switcher Bar */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-2 flex flex-wrap items-center gap-1.5 shadow-lg">
-        {CFOP_TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeSection === tab.id;
-          return (
+    <div className="space-y-6">
+      <header>
+        <h1 className="text-xl font-bold leading-tight sm:text-2xl">CFOP 3x3</h1>
+        <p className="mt-0.5 text-sm text-muted">
+          {active.label}: mục tiêu {active.goal}
+        </p>
+        <nav
+          aria-label="Mục của CFOP"
+          className="no-scrollbar mt-4 flex gap-5 overflow-x-auto border-b border-line"
+        >
+          {SECTIONS.map((s) => (
             <Link
-              key={tab.id}
-              to={`/cfop/${tab.id}`}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
-                isActive
-                  ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
+              key={s.id}
+              to={`/cfop/${s.id}`}
+              aria-current={s.id === active.id ? 'page' : undefined}
+              className="tab"
             >
-              <Icon size={14} />
-              <span>{tab.label}</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
-                  isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-950 text-slate-400'
-                }`}
-              >
-                {tab.badge}
-              </span>
+              {s.label}
             </Link>
-          );
-        })}
-      </div>
-
-      {activeSection === 'cross' && <CrossTrainer />}
-      {activeSection === 'f2l' && <F2LTrainer />}
-      {activeSection === 'oll-pll' && <OLLPLLTrainer />}
-      {activeSection === 'timer' && <SplitTimer />}
+          ))}
+        </nav>
+      </header>
+      <active.Component />
     </div>
   );
 };

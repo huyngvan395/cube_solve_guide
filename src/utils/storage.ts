@@ -26,6 +26,21 @@ export function saveSolve(solve: SolveRecord): SolveRecord[] {
   }
 }
 
+const DRILL_ID = /^(cross|f2l|oll|pll)-/;
+
+/** Drills share the history key with full solves, so averages and records must skip them. */
+export function getFullSolves(): SolveRecord[] {
+  return getStoredSolves().filter((s) => !DRILL_ID.test(s.id));
+}
+
+export function deleteSolve(id: string): void {
+  try {
+    localStorage.setItem(SOLVES_KEY, JSON.stringify(getStoredSolves().filter((s) => s.id !== id)));
+  } catch (e) {
+    console.error('Failed to delete solve', e);
+  }
+}
+
 export function clearAllSolves(): void {
   try {
     localStorage.removeItem(SOLVES_KEY);
@@ -97,7 +112,7 @@ export function computeStats(solves: SolveRecord[]): SessionStats {
       ao5: null,
       ao12: null,
       splitAverages: { cross: null, f2l: null, oll: null, pll: null },
-      bottleneckReport: 'Chưa có đủ dữ liệu giải để chẩn đoán điểm nghẽn. Hãy bấm giờ ít nhất 5 lần giải!',
+      bottleneckReport: 'Chưa có dữ liệu. Bật chia chặng và bấm giờ vài lần giải để xem chặng nào đang chậm.',
     };
   }
 
@@ -140,35 +155,41 @@ export function computeStats(solves: SolveRecord[]): SessionStats {
     avgPLL = Number((totalPLL / solvesWithSplits.length).toFixed(2));
   }
 
-  // Sub-15 Bottleneck Diagnosis
-  let bottleneckReport = '';
+  // Sub-15 bottleneck: the split that overshoots its own target the most, relative to that target.
+  let bottleneckReport =
+    'Chưa có lần giải nào đủ 4 chặng. Bật chia chặng khi bấm giờ để xem chặng nào đang chậm.';
   if (avgF2L && avgCross && avgOLL && avgPLL) {
-    const totalSplit = avgCross + avgF2L + avgOLL + avgPLL;
-    const f2lRatio = (avgF2L / totalSplit) * 100;
-    const crossRatio = (avgCross / totalSplit) * 100;
-    const ollRatio = (avgOLL / totalSplit) * 100;
-    const pllRatio = (avgPLL / totalSplit) * 100;
+    const [worst] = [
+      {
+        name: 'Cross',
+        average: avgCross,
+        target: SUB_15_BENCHMARKS.cross,
+        advice: 'Luyện Blind Cross ở tab Cross để tính trọn Cross trong 15 giây quan sát.',
+      },
+      {
+        name: 'F2L',
+        average: avgF2L,
+        target: SUB_15_BENCHMARKS.f2l,
+        advice: 'Luyện Anti-Pause và các công thức slot sau ở tab F2L để bớt khựng giữa các cặp.',
+      },
+      {
+        name: 'OLL',
+        average: avgOLL,
+        target: SUB_15_BENCHMARKS.oll,
+        advice: 'Ôn lại các nhóm Dot và Lightning để bớt phải đổi thế cầm.',
+      },
+      {
+        name: 'PLL',
+        average: avgPLL,
+        target: SUB_15_BENCHMARKS.pll,
+        advice: 'Luyện Quiz PLL 2 mặt ở tab OLL & PLL để nhận diện mà không cần xoay khối.',
+      },
+    ].sort((a, b) => b.average / b.target - a.average / a.target);
 
-    const crossOver = avgCross - SUB_15_BENCHMARKS.cross;
-    const f2lOver = avgF2L - SUB_15_BENCHMARKS.f2l;
-    const ollOver = avgOLL - SUB_15_BENCHMARKS.oll;
-    const pllOver = avgPLL - SUB_15_BENCHMARKS.pll;
-
-    if (f2lRatio > 55 || f2lOver > 1.5) {
-      bottleneckReport = `🔴 Điểm nghẽn nghiêm trọng: F2L đang chiếm ${f2lRatio.toFixed(1)}% tổng thời gian (chuẩn Sub-15 là 50% / 7.5s). Hãy luyện tập Anti-Pause Lookahead và các công thức Back-slot ở Tab 2 để giảm thời gian dừng giữa các cặp!`;
-    } else if (crossRatio > 16 || crossOver > 0.6) {
-      bottleneckReport = `🟠 Điểm nghẽn ở Cross: Cross đang tốn trung bình ${avgCross}s (${crossRatio.toFixed(1)}% thời gian). Hãy chuyển sang Tab 1 luyện Blind Cross để quy hoạch 100% Cross trong 15s inspection!`;
-    } else if (pllRatio > 25 || pllOver > 0.8) {
-      bottleneckReport = `🟡 Điểm nghẽn ở PLL: PLL trung bình ${avgPLL}s. Hãy luyện "2-Sided PLL Recognition Quiz" ở Tab 3 để nhận diện và bắt đầu xoay trong < 0.8s mà không cần xoay thân khối!`;
-    } else if (ollOver > 0.8) {
-      bottleneckReport = `🟡 Điểm nghẽn ở OLL: Thời gian OLL ${avgOLL}s vượt ngưỡng 2.5s. Hãy kiểm tra các trường hợp Dot và Lightning để tối ưu fingertricks không regrip!`;
-    } else if (totalSplit <= 15.0) {
-      bottleneckReport = `🎉 CHÚC MỪNG! Tỷ lệ split của bạn đang hoàn toàn đạt chuẩn SUB-15 WCA (Cross: ${avgCross}s, F2L: ${avgF2L}s, OLL: ${avgOLL}s, PLL: ${avgPLL}s). Hãy tiếp tục duy trì độ ổn định!`;
-    } else {
-      bottleneckReport = `⚡ Tổng split hiện tại: ${totalSplit.toFixed(2)}s. F2L chiếm ${f2lRatio.toFixed(1)}%, Cross ${crossRatio.toFixed(1)}%, OLL ${ollRatio.toFixed(1)}%, PLL ${pllRatio.toFixed(1)}%. Cải thiện thêm 0.5s ở F2L sẽ đưa bạn vào hàng ngũ Sub-15!`;
-    }
-  } else {
-    bottleneckReport = 'Bật chế độ "Split Mode" trên Timer để ghi nhận thời gian từng bước (Cross -> F2L -> OLL -> PLL) và nhận phân tích tỷ lệ vàng Sub-15 chi tiết.';
+    bottleneckReport =
+      worst.average <= worst.target
+        ? 'Cả 4 chặng đều đạt mức Sub-15.'
+        : `${worst.name} chậm nhất so với mục tiêu: ${worst.average.toFixed(2)}s, cần ${worst.target.toFixed(2)}s. ${worst.advice}`;
   }
 
   return {

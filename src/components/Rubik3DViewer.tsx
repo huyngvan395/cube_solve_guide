@@ -35,6 +35,9 @@ export interface Rubik3DViewerProps {
   blindMode?: boolean; // dims/blurs cube for blind practice
   playMode?: 'jumpToEnd' | 'play' | 'jumpToStart'; // Control playhead behavior
   jumpToEndOnAlgChange?: boolean; // When true, fast-forwards playhead to end of alg
+  onPlayingChange?: (playing: boolean) => void; // Fires when playback starts, pauses or reaches the end
+  onLeafChange?: (startedLeaves: number) => void; // Number of moves started so far (0 = setup state)
+  onAlgChange?: (alg: string) => void; // Fires when moves are added on the cube itself (drag, click, addMove)
 }
 
 export interface Rubik3DViewerHandle {
@@ -51,6 +54,8 @@ export interface Rubik3DViewerHandle {
   setTimestamp: (timestamp: number | 'start' | 'end') => void;
   setAlg: (newAlg: string, autoJumpToEnd?: boolean) => void;
   playAlg: (newAlg: string) => void;
+  jumpToLeaf: (leaf: number) => void;
+  removeLastMove: () => void;
   getTwistyPlayer: () => TwistyPlayer | null;
 }
 
@@ -74,11 +79,19 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
       blindMode = false,
       playMode = 'jumpToStart',
       jumpToEndOnAlgChange = false,
+      onPlayingChange,
+      onLeafChange,
+      onAlgChange,
     },
     ref
   ) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const playerRef = useRef<TwistyPlayer | null>(null);
+    const callbacksRef = useRef({ onPlayingChange, onLeafChange, onAlgChange });
+
+    useEffect(() => {
+      callbacksRef.current = { onPlayingChange, onLeafChange, onAlgChange };
+    });
 
     // Keep track of previous props internally — NEVER read getters from player!
     const prevPropsRef = useRef({
@@ -102,6 +115,7 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
       if (!container) return;
 
       container.innerHTML = '';
+      let detachListeners = () => {};
 
       try {
         const player = new TwistyPlayer({
@@ -133,6 +147,29 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
         container.appendChild(player);
         playerRef.current = player;
 
+        // The player owns the playhead, so UI state is derived from its model instead of guessed timers.
+        const { playingInfo, currentLeavesSimplified, alg: algProp } = player.experimentalModel;
+        const handlePlaying = (info: { playing: boolean }) =>
+          callbacksRef.current.onPlayingChange?.(info.playing);
+        const handleLeaves = (info: {
+          patternIndex: number;
+          movesFinishing: unknown[];
+          movesFinished: unknown[];
+        }) =>
+          callbacksRef.current.onLeafChange?.(
+            info.patternIndex + info.movesFinishing.length + info.movesFinished.length
+          );
+        const handleAlg = (value: { alg: { toString(): string } }) =>
+          callbacksRef.current.onAlgChange?.(value.alg.toString());
+        playingInfo.addFreshListener(handlePlaying);
+        currentLeavesSimplified.addFreshListener(handleLeaves);
+        algProp.addFreshListener(handleAlg);
+        detachListeners = () => {
+          playingInfo.removeFreshListener(handlePlaying);
+          currentLeavesSimplified.removeFreshListener(handleLeaves);
+          algProp.removeFreshListener(handleAlg);
+        };
+
         // Position playhead on initial mount according to playMode
         if (alg && alg.trim().length > 0) {
           if (playMode === 'play') {
@@ -151,6 +188,7 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
       }
 
       return () => {
+        detachListeners();
         container.innerHTML = '';
         playerRef.current = null;
       };
@@ -467,6 +505,29 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
             }
           }
         },
+        jumpToLeaf: (leaf: number) => {
+          const player = playerRef.current;
+          if (!player) return;
+          player.pause();
+          player.experimentalModel.indexer
+            .get()
+            .then((indexer) => {
+              player.timestamp =
+                leaf >= indexer.numAnimatedLeaves()
+                  ? 'end'
+                  : indexer.indexToMoveStartTimestamp(
+                      Math.max(0, leaf) as Parameters<typeof indexer.indexToMoveStartTimestamp>[0]
+                    );
+            })
+            .catch((err) => console.warn('jumpToLeaf failed:', err));
+        },
+        removeLastMove: () => {
+          try {
+            playerRef.current?.experimentalRemoveFinalChild();
+          } catch (err) {
+            console.warn('removeLastMove failed:', err);
+          }
+        },
         getTwistyPlayer: () => playerRef.current,
       }),
       []
@@ -477,15 +538,13 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
         <div
           ref={containerRef}
           className={`w-full h-full transition-all duration-300 ${
-            blindMode ? 'filter blur-md opacity-20 pointer-events-none' : ''
+            blindMode ? 'pointer-events-none opacity-[0.04] blur-lg' : ''
           }`}
         />
         {blindMode && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm pointer-events-none">
-            <span className="text-sm font-bold tracking-wider text-amber-400 uppercase bg-amber-950/80 px-3 py-1 rounded border border-amber-500/30">
-              Blind Mode Active
-            </span>
-            <span className="text-xs text-slate-400 mt-1">Sử dụng trí nhớ cơ bắp (Muscle Memory)</span>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 text-center">
+            <span className="text-sm font-semibold text-ink">Khối đang được ẩn</span>
+            <span className="text-[13px] text-muted">Giải bằng những gì bạn đã nhớ</span>
           </div>
         )}
       </div>
