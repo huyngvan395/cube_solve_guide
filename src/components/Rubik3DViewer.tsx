@@ -2,6 +2,7 @@ import { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
 import { Alg } from 'cubing/alg';
 import { TwistyPlayer, type PuzzleID, type VisualizationFormat } from 'cubing/twisty';
 import { ErrorBoundary } from './ErrorBoundary';
+import { CLOCK_3D_ID, showClockModel } from '../utils/clockPuzzle';
 import { REDI_CUBE_3D_ID } from '../utils/rediCube3D';
 import { SQUARE1_3D_ID, showSquare1Model } from '../utils/square1Puzzle';
 
@@ -24,6 +25,12 @@ export type SupportedPuzzleId =
 const PUZZLES_WITH_OWN_3D: Partial<Record<SupportedPuzzleId, string>> = {
   redi_cube: REDI_CUBE_3D_ID,
   square1: SQUARE1_3D_ID,
+  clock: CLOCK_3D_ID,
+};
+/** Puzzles whose 3D model we draw ourselves inside the player's scene. */
+const OWN_MODELS: Partial<Record<SupportedPuzzleId, (player: TwistyPlayer) => () => void>> = {
+  square1: showSquare1Model,
+  clock: showClockModel,
 };
 const toPlayerPuzzle = (puzzle: SupportedPuzzleId) =>
   (PUZZLES_WITH_OWN_3D[puzzle] ?? puzzle) as PuzzleID;
@@ -98,8 +105,8 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
       experimentalStickering = 'full',
       className = 'w-full h-64',
       hintFacelets = 'none',
-      // Both layers of a Square-1 matter, so it also shows the puzzle from below and behind
-      backView = puzzle === 'square1' ? 'top-right' : 'none',
+      // Both layers of a Square-1 and both sides of a Clock matter, so these also show the far side
+      backView = puzzle === 'square1' || puzzle === 'clock' ? 'top-right' : 'none',
       blindMode = false,
       playMode = 'jumpToStart',
       jumpToEndOnAlgChange = false,
@@ -170,7 +177,7 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
 
         container.appendChild(player);
         playerRef.current = player;
-        const stopSquare1 = puzzle === 'square1' ? showSquare1Model(player) : undefined;
+        const stopModel = OWN_MODELS[puzzle]?.(player);
 
         // The player owns the playhead, so UI state is derived from its model instead of guessed timers.
         const { playingInfo, currentLeavesSimplified, alg: algProp } = player.experimentalModel;
@@ -190,7 +197,7 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
         currentLeavesSimplified.addFreshListener(handleLeaves);
         algProp.addFreshListener(handleAlg);
         detachListeners = () => {
-          stopSquare1?.();
+          stopModel?.();
           playingInfo.removeFreshListener(handlePlaying);
           currentLeavesSimplified.removeFreshListener(handleLeaves);
           algProp.removeFreshListener(handleAlg);

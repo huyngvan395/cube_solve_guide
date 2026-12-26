@@ -199,7 +199,7 @@ const Simulator: FC<{ cube: PuzzleCatalogItem }> = ({ cube }) => {
                     {moves.length} bước: <span className="alg text-[13px]">{moves.join(' ')}</span>
                   </>
                 ) : (
-                  cube.id === 'square1'
+                  cube.id === 'square1' || cube.id === 'clock'
                     ? 'Kéo để đổi góc nhìn. Dùng bảng nút để xoay.'
                     : 'Kéo để đổi góc nhìn. Chạm vào khối hoặc dùng bảng nút để xoay.'
                 )}

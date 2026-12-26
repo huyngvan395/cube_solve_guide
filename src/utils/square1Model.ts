@@ -1,34 +1,17 @@
-// Deep imports, as `cubing` does, so that both share one copy of three.js. Loaded on demand only.
-import { DoubleSide } from 'three/src/constants.js';
-import { Float32BufferAttribute } from 'three/src/core/BufferAttribute.js';
-import { BufferGeometry } from 'three/src/core/BufferGeometry.js';
-import type { Object3D } from 'three/src/core/Object3D.js';
-import { MeshBasicMaterial } from 'three/src/materials/MeshBasicMaterial.js';
 import { Quaternion } from 'three/src/math/Quaternion.js';
 import { Vector3 } from 'three/src/math/Vector3.js';
-import { Mesh } from 'three/src/objects/Mesh.js';
+import {
+  Shape,
+  driveModel,
+  ease,
+  turn,
+  type PlayerPuzzleObject,
+  type Pt,
+  type Vec,
+} from './modelMesh';
 import { wedgeKind } from './square1State';
 
-interface PuzzlePosition {
-  /** State before the moves in progress. */
-  pattern: { patternData: Record<string, { pieces: number[]; orientation: number[] }> };
-  movesInProgress: {
-    move: { family: string; amount: number };
-    direction: number;
-    fraction: number;
-  }[];
-}
-
-/** The player's 3D puzzle object, as far as it is used here. */
-export type PlayerPuzzleObject = Object3D & {
-  lastPos?: PuzzlePosition;
-  onPositionChange(position: PuzzlePosition): void;
-  scheduleRenderCallback(): void;
-};
-
-/** Point on a horizontal plane: x to the right, z to the front. */
-type Pt = [number, number];
-type Vec = [number, number, number];
+// Points (`Pt`) are on a horizontal plane: x to the right, z to the front.
 
 /** Half the edge length of the solved puzzle, and the height where the outer layers begin. */
 const HALF = 0.53;
@@ -85,22 +68,7 @@ function inset(points: Pt[], distances: number[]): Pt[] {
   });
 }
 
-class Shape {
-  private positions: number[] = [];
-  private colors: number[] = [];
-
-  /** Convex polygon. */
-  add(points: Vec[], color: string) {
-    // Raw sRGB values: the player's renderer does not convert colours
-    const rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255);
-    for (let i = 1; i < points.length - 1; i++) {
-      for (const p of [points[0], points[i], points[i + 1]]) {
-        this.positions.push(...p);
-        this.colors.push(...rgb);
-      }
-    }
-  }
-
+class Square1Shape extends Shape {
   /** Upright prism of bare plastic. */
   addPrism(base: Pt[], bottom: number, top: number) {
     for (const y of [bottom, top]) this.add(base.map(([x, z]): Vec => [x, y, z]), FLAT);
@@ -124,25 +92,18 @@ class Shape {
     const [left, right, low, high] = [GAP, len - GAP, bottom + GAP, top - GAP];
     this.add([at(left, low), at(right, low), at(right, high), at(left, high)], color);
   }
-
-  build(): Mesh {
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new Float32BufferAttribute(this.positions, 3));
-    geometry.setAttribute('color', new Float32BufferAttribute(this.colors, 3));
-    return new Mesh(geometry, new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }));
-  }
 }
 
 /** Side colour of each wedge, indexed like the wedges. */
 const WEDGE_SIDES = 'FLLLBBBRRRFF' + 'FFRRRBBBLLLF';
 
 /** A wedge drawn as if it sat at the front of the top layer. `wedgeRotation` takes it to a slot. */
-function buildWedge(wedge: number): Mesh {
+function buildWedge(wedge: number) {
   const kind = wedgeKind(wedge);
   const right = polar(-15, kind === 'b' ? TIP : NEAR);
   const left = polar(15, kind === 'a' ? TIP : NEAR);
   const base: Pt[] = [[0, 0], right, left];
-  const shape = new Shape();
+  const shape = new Square1Shape();
   shape.addPrism(base, EQUATOR, HALF);
   // The two halves of a corner share one sticker, so there is no gap between them
   const face = inset(base, [kind === 'b' ? 0 : GAP, GAP, kind === 'a' ? 0 : GAP]);
@@ -151,8 +112,8 @@ function buildWedge(wedge: number): Mesh {
   return shape.build();
 }
 
-function buildEquatorHalf(points: Pt[], colors: string): Mesh {
-  const shape = new Shape();
+function buildEquatorHalf(points: Pt[], colors: string) {
+  const shape = new Square1Shape();
   shape.addPrism(points, -EQUATOR, EQUATOR);
   [...colors].forEach((color, i) =>
     shape.addSideSticker(points[i], points[i + 1], -EQUATOR, EQUATOR, COLORS[color])
@@ -160,7 +121,6 @@ function buildEquatorHalf(points: Pt[], colors: string): Mesh {
   return shape.build();
 }
 
-const turn = (axis: Vector3, degrees: number) => new Quaternion().setFromAxisAngle(axis, degrees * DEG);
 const UPSIDE_DOWN = turn(new Vector3(0, 0, 1), 180);
 const HALF_TURN = turn(SLICE_AXIS, 180);
 
@@ -169,9 +129,6 @@ const SLOT_ROTATIONS = Array.from({ length: 24 }, (_, slot) =>
     ? turn(Y_AXIS, -30 * (slot + 1))
     : turn(Y_AXIS, 30 * (slot - 12)).multiply(UPSIDE_DOWN)
 );
-
-/** Same easing as the library's own 3D puzzles. */
-const ease = (x: number) => x * x * x * (10 - x * (15 - 6 * x));
 
 /** Draws the Square-1 inside the player's puzzle object and lets the player's timeline drive it. */
 export function attachSquare1Model(puzzle: PlayerPuzzleObject) {
@@ -182,7 +139,7 @@ export function attachSquare1Model(puzzle: PlayerPuzzleObject) {
   const rightHalf = buildEquatorHalf([front, polar(-45, TIP), polar(-135, TIP), back], 'FRB');
   puzzle.add(...wedges, leftHalf, rightHalf);
 
-  const update = ({ pattern, movesInProgress }: PuzzlePosition) => {
+  driveModel(puzzle, ({ pattern, movesInProgress }) => {
     const { WEDGES, EQUATOR: equator } = pattern.patternData;
     const slots = SLOT_ROTATIONS.map((rotation) => rotation.clone());
     const right = equator.orientation[1] === 0 ? new Quaternion() : HALF_TURN.clone();
@@ -201,12 +158,5 @@ export function attachSquare1Model(puzzle: PlayerPuzzleObject) {
     }
     slots.forEach((rotation, slot) => wedges[WEDGES.pieces[slot]].quaternion.copy(rotation));
     rightHalf.quaternion.copy(right);
-  };
-
-  puzzle.onPositionChange = (position) => {
-    puzzle.lastPos = position; // the library replays this one when display options change
-    update(position);
-    puzzle.scheduleRenderCallback();
-  };
-  if (puzzle.lastPos) puzzle.onPositionChange(puzzle.lastPos);
+  });
 }

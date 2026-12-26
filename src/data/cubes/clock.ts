@@ -17,7 +17,9 @@ export const CLOCK: PuzzleCatalogItem = {
   targetSeconds: 6.0,
   hasParity: false,
   parityNote: 'Không có Parity (hệ phương trình tuyến tính modulo 12 — giải trọn trong tối đa 7 nhịp 2 tay)',
-  defaultVisualization: '2D',
+  defaultVisualization: 'auto',
+  cameraLatitude: 14,
+  cameraLongitude: 16,
   shortSummary:
     'Đủ 16 bước/kỹ thuật chuẩn: Sơ đồ Pin, Flip Method (7 bước) + Tommy 7-Simul M1–M6 & Pin Skip (Sub-6s).',
   description:
