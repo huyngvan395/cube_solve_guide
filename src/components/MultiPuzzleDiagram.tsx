@@ -858,6 +858,43 @@ export const PuzzleCaseDiagram: FC<{
           );
         })}
         <polygon points={ptsToSvg(mid)} fill="#facc15" stroke="#0f172a" strokeWidth="1.6" />
+        {outer.map((v, i) => {
+          const twist = visual.corners[i];
+          if (twist !== 2 && twist !== 3) return null;
+          // The indices run clockwise, so the next corner is on this corner's left
+          const end = lerpPt(v, outer[(i + (twist === 3 ? 1 : 4)) % 5], 0.32);
+          const dx = (v[0] + end[0]) / 2 - 60;
+          const dy = (v[1] + end[1]) / 2 - 62;
+          const k = 5 / Math.hypot(dx, dy);
+          return (
+            <line
+              key={`t-${i}`}
+              x1={v[0] + dx * k}
+              y1={v[1] + dy * k}
+              x2={end[0] + dx * k}
+              y2={end[1] + dy * k}
+              stroke={activeFill}
+              strokeWidth="5"
+            />
+          );
+        })}
+        {visual.cornerMoves?.map(([from, to]) => {
+          const a = lerpPt(outer[from], outer[to], 0.16);
+          const b = lerpPt(outer[from], outer[to], 0.84);
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          const ux = (b[0] - a[0]) / len;
+          const uy = (b[1] - a[1]) / len;
+          const base: Pt = [b[0] - ux * 9, b[1] - uy * 9];
+          return (
+            <g key={`m-${from}-${to}`}>
+              <line x1={a[0]} y1={a[1]} x2={base[0]} y2={base[1]} stroke="#e11d48" strokeWidth="3" />
+              <polygon
+                points={ptsToSvg([b, [base[0] - uy * 5, base[1] + ux * 5], [base[0] + uy * 5, base[1] - ux * 5]])}
+                fill="#e11d48"
+              />
+            </g>
+          );
+        })}
 
         {(visual.cycle === 'ep-3' || visual.cycle === 'ep-3-ccw') && (
           <polygon

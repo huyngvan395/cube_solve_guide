@@ -47,6 +47,9 @@ The app has two parallel halves with separate data models, storage and scramble 
 - `visual` is a discriminated union (`CaseVisualSpec`) rendered as SVG by `PuzzleCaseDiagram` in `MultiPuzzleDiagram.tsx`. `2x2-iso` and `3x3-iso` diagrams are computed from the algorithm by `cube3x3Simulator.ts`; the other kinds are drawn from hand-specified submodes or parameters, so a new submode needs both a type entry and a rendering branch.
 - Double turns are self-inverse only on NxN cubes; on Megaminx/Kilominx the inverse of `U2` is `U2'`.
 - Notation differs by puzzle (Square-1 `(u, d) /`, Clock `+`/`-` and pins, Megaminx `++`/`--`, lowercase tips on Pyraminx). Inversion, tokenizing and move explanations branch on puzzle ID in `multiPuzzleScrambler.ts` and `notationExplainer.ts`. Never use the 3x3 `invertAlgorithm` for other puzzles.
+- `2R` is the second slice alone; both layers together is `r` (`Uw` is invalid on `master_tetraminx`). On Master Pyraminx only the lowercase moves keep paired edges together.
+- Check a new or changed algorithm against the `cubing` kpuzzle before describing it (`algToTransformation`): the recognition text, arrows and `corners` mask must match the setup state. In Kilominx, Megaminx and FTO texts, "A → B" means the piece at A has to go to B, and clockwise is seen from above.
+- `megaminx-ll` corners run clockwise from the back corner (index 2 is front-right, 3 front-left). Values: 1 oriented, 0 twisted, 2/3 twisted with the top colour on the corner's right/left side. `cornerMoves` draws arrows.
 - Adding a puzzle touches `SupportedPuzzleId`, a data file registered in `PUZZLE_CATALOG`, `generatePuzzleScramble`, `PuzzleEmblemIcon`, and `notationExplainer.ts` if its notation is new.
 
 ### 3D viewer

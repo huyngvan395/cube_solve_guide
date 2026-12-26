@@ -72,7 +72,8 @@ export type CaseVisualSpec =
   | {
       kind: 'megaminx-ll';
       starEdges: [number, number, number, number, number]; // 1 = oriented, 0 = unoriented
-      corners: [number, number, number, number, number]; // 1 = oriented, 0 = twisted
+      corners: [number, number, number, number, number]; // 1 = oriented, 0 = twisted, 2/3 = twisted with the top colour on the corner's right/left side
+      cornerMoves?: [number, number][]; // arrows between corner indices, a 2-swap lists both directions
       cycle?: 'ep-3' | 'ep-3-ccw' | 'ep-22-adj' | 'ep-22-opp' | 'ep-split' | 'cp-3' | 'cp-22' | 'cp-5' | 'none';
     }
   | {

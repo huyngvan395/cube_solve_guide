@@ -16,8 +16,8 @@ const SPECIAL_PUZZLE_NOTATIONS = [
     puzzle: 'Pyraminx & Master Pyraminx (4 Tầng)',
     items: [
       { sym: 'R, L, U, B', desc: 'Xoay 120° tầng đỉnh ngoài Phải / Trái / Trên / Sau.' },
-      { sym: 'r, l, u, b (chữ thường)', desc: 'Pyraminx: chỉ xoay phần chóp đỉnh nhỏ (Tip) 120° độc lập.' },
-      { sym: '2R / Rw, 2L / Lw, 2U / Uw', desc: 'Master Pyraminx: xoay sâu 2 tầng cùng lúc để ghép tâm và cặp cạnh Wing.' },
+      { sym: 'r, l, u, b (chữ thường)', desc: 'Pyraminx: chỉ xoay phần chóp đỉnh nhỏ (Tip) 120°. Master Pyraminx: xoay hai tầng cùng lúc, không tách các cạnh đã ghép.' },
+      { sym: '2R, 2L, 2U, 2B', desc: 'Master Pyraminx: chỉ xoay lát thứ hai, tầng đỉnh ngoài cùng đứng yên. Dùng để ghép wing.' },
     ],
   },
   {
@@ -48,7 +48,8 @@ const SPECIAL_PUZZLE_NOTATIONS = [
     puzzle: 'FTO (Face-Turning Octahedron)',
     items: [
       { sym: 'U, D, F, B, R, L, BR, BL', desc: 'Xoay 1 trong 8 mặt tam giác 120° (chỉ có X thuận và X\' ngược, không có X2).' },
-      { sym: '2F, 2D, 2L, 2BL', desc: 'Lát sâu 2 lớp trong Bencisco L3T (Last 3 Triangles) để hoán vị tam giác siêu ngắn.' },
+      { sym: '2R, 2L', desc: 'Chỉ xoay lát giữa nằm sát mặt R hoặc L, dùng cho các tam giác cuối (LT).' },
+      { sym: 'S, H, S⁻¹, H⁻¹', desc: "Tên bốn trigger: S = R' L R L', H = R B' R' B. S⁻¹ và H⁻¹ là bản đảo ngược." },
     ],
   },
 ];

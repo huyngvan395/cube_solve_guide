@@ -23,6 +23,14 @@ const FACE_VI: Record<string, string> = {
   UL: 'Đỉnh Trên-Trái (UL)',
 };
 
+/** Tetrahedral puzzles turn around their four vertices, not their faces. */
+const TETRA_VERTEX_VI: Record<string, string> = {
+  U: 'Đỉnh Trên (U)',
+  L: 'Đỉnh Trái (L)',
+  R: 'Đỉnh Phải (R)',
+  B: 'Đỉnh Sau (B)',
+};
+
 /** On the Redi Cube every letter names a corner, seen with the front corner F facing you. */
 const REDI_CORNER_VI: Record<string, string> = {
   F: 'Đỉnh Trên-Trước-Phải',
@@ -34,6 +42,14 @@ const REDI_CORNER_VI: Record<string, string> = {
   L: 'Đỉnh Dưới-Trước-Trái',
   B: 'Đỉnh Dưới-Sau-Trái',
 };
+
+function placeName(puzzleId: SupportedPuzzleId, letters: string): string {
+  if (puzzleId === 'redi_cube') return REDI_CORNER_VI[letters] || `Đỉnh ${letters}`;
+  if (puzzleId === 'pyraminx' || puzzleId === 'master_tetraminx') {
+    return TETRA_VERTEX_VI[letters] || `Đỉnh ${letters}`;
+  }
+  return FACE_VI[letters] || `Mặt ${letters}`;
+}
 
 const CLOCK_PIN_VI: Record<string, string> = {
   UR: 'Chốt Pin Trên-Phải (UR)',
@@ -123,7 +139,7 @@ export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): To
     return {
       token: t,
       title: `Đỉnh Nhỏ (Tip) ${base}${isPrime ? "'" : ''}`,
-      detail: `Chỉ xoay phần chóp đỉnh nhỏ ${FACE_VI[base] || base} 120° ${isPrime ? 'ngược' : 'thuận'} chiều kim đồng hồ.`,
+      detail: `Chỉ xoay phần chóp đỉnh nhỏ ${placeName(puzzleId, base)} 120° ${isPrime ? 'ngược' : 'thuận'} chiều kim đồng hồ.`,
     };
   }
 
@@ -184,7 +200,9 @@ export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): To
     const depth = innerM[1];
     const face = innerM[2];
     const isTriWide = puzzleId === 'master_tetraminx' || puzzleId === 'fto';
-    const isWide = Boolean(innerM[3]) || isTriWide;
+    // "2R" is the second slice alone; two layers together is "r" or "Rw"
+    const isWide = Boolean(innerM[3]);
+    const place = placeName(puzzleId, face);
     const mod = innerM[4] || '';
     const angle = isTriWide
       ? mod === "'"
@@ -198,17 +216,18 @@ export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): To
     return {
       token: t,
       title: isWide
-        ? `Xoay Sâu ${depth} Tầng ${FACE_VI[face] || face}`
-        : `Lát Trong Số ${depth} (${FACE_VI[face] || face})`,
+        ? `Xoay Sâu ${depth} Tầng ${place}`
+        : `Lát Trong Số ${depth} (${place})`,
       detail: isWide
-        ? `Kẹp đồng thời ${depth} tầng từ ${FACE_VI[face] || face} xoay ${angle}.`
-        : `Chỉ xoay riêng lát trong thứ ${depth} tính từ ${FACE_VI[face] || face} góc ${angle}.`,
+        ? `Kẹp đồng thời ${depth} tầng từ ${place} xoay ${angle}.`
+        : `Chỉ xoay riêng lát trong thứ ${depth} tính từ ${place} góc ${angle}.`,
     };
   }
 
-  const wideM = t.match(/^([RLUDFB]w|[rludfb])(2'?|')?$/);
+  const wideM = t.match(/^([RLUDFB]w|br|bl|[rludfb])(2'?|')?$/);
   if (wideM) {
-    const face = wideM[1][0].toUpperCase();
+    const face = wideM[1].replace('w', '').toUpperCase();
+    const place = placeName(puzzleId, face);
     const mod = wideM[2] || '';
     const isTriWide = puzzleId === 'master_tetraminx' || puzzleId === 'fto';
     const angle = isTriWide
@@ -222,8 +241,8 @@ export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): To
       : '90° thuận chiều kim đồng hồ';
     return {
       token: t,
-      title: `Xoay 2 Tầng (Wide) ${FACE_VI[face] || face}`,
-      detail: `Kẹp cả 2 tầng phía ${FACE_VI[face] || face} xoay cùng lúc ${angle}.`,
+      title: `Xoay 2 Tầng (Wide) ${place}`,
+      detail: `Kẹp cả 2 tầng phía ${place} xoay cùng lúc ${angle}.`,
     };
   }
 
@@ -259,8 +278,7 @@ export function explainMoveToken(puzzleId: SupportedPuzzleId, token: string): To
         : '90° thuận chiều kim đồng hồ';
     }
 
-    const place =
-      (puzzleId === 'redi_cube' ? REDI_CORNER_VI[face] : FACE_VI[face]) || `Mặt ${face}`;
+    const place = placeName(puzzleId, face);
 
     return {
       token: t,
