@@ -64,7 +64,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "r' u' r l' r' u r u' l u",
       recognition: 'Mọi cạnh và đỉnh đã đúng, 4 tâm đổi chỗ theo hai cặp: Trước ↔ Phải, Đáy ↔ Trái.',
       tips: 'Chữ thường là xoay 2 tầng cùng lúc nên các cạnh đã ghép không bị tách ra.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 0, tag: 'CTR 1' },
+      visual: { kind: 'tetra-net', faces: ['ffffffRfffffffff', 'lllllllllDllllll', 'rrrrrrrrrFrrrrrr', 'dddddddddLdddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ctr-swap-fd',
@@ -74,7 +74,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "r' u' r l r' u r u' l' u",
       recognition: 'Mọi cạnh và đỉnh đã đúng, 4 tâm đổi chỗ theo hai cặp: Trước ↔ Đáy, Phải ↔ Trái.',
       tips: 'Chỉ khác Center 1 ở chiều của hai bước l.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 1, tag: 'CTR 2' },
+      visual: { kind: 'tetra-net', faces: ['ffffffDfffffffff', 'lllllllllRllllll', 'rrrrrrrrrLrrrrrr', 'dddddddddFdddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ctr-swap-fl',
@@ -84,7 +84,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "r' u r u' l u r' u' r l'",
       recognition: 'Mọi cạnh và đỉnh đã đúng, 4 tâm đổi chỗ theo hai cặp: Trước ↔ Trái, Phải ↔ Đáy.',
       tips: 'Cùng Center 1 và 2 là đủ ba cách tráo đôi 4 tâm.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 2, tag: 'CTR 3' },
+      visual: { kind: 'tetra-net', faces: ['ffffffLfffffffff', 'lllllllllFllllll', 'rrrrrrrrrDrrrrrr', 'dddddddddRdddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-mid-front',
@@ -94,7 +94,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "2R' 2L 2R 2L' 2R' 2L 2R 2L'",
       recognition: 'Chỉ còn 3 cạnh giữa sai chỗ, cần đi vòng: cạnh trước-trái → cạnh đáy trước → cạnh trước-phải → cạnh trước-trái; viên ở cạnh trước-trái và cạnh đáy trước đồng thời bị lật.',
       tips: 'Sledgehammer hai lần bằng lát thứ hai. Chỉ xoay lát 2R và 2L, giữ yên phần đỉnh bên ngoài.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 3, tag: 'MID 1' },
+      visual: { kind: 'tetra-net', faces: ['fffffDfFffffRfff', 'llllllllllFlllll', 'rrrrrrrrLrrrrrrr', 'dddFdddddddddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-mid-top-ccw',
@@ -104,7 +104,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "2R 2U 2R 2U 2R' 2U 2R 2U 2R 2U'",
       recognition: 'Chỉ còn 3 cạnh giữa sai chỗ, cần đi vòng: cạnh trước-trái → cạnh trước-phải → cạnh sau → cạnh trước-trái.',
       tips: 'Nhịp 2R 2U lặp đều, chỉ bước thứ năm và bước cuối là đảo chiều.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 4, tag: 'MID 2' },
+      visual: { kind: 'tetra-net', faces: ['fffffRfRffffffff', 'lllFllllllFlllll', 'rrrLrrrrLrrrrrrr', 'dddddddddddddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-mid-top-cw',
@@ -114,7 +114,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "2U 2R' 2U' 2R' 2U' 2R 2U' 2R' 2U' 2R'",
       recognition: 'Chỉ còn 3 cạnh giữa sai chỗ, cần đi vòng: cạnh trước-trái → cạnh sau → cạnh trước-phải → cạnh trước-trái.',
       tips: 'Nghịch đảo của Cạnh Giữa 2.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 5, tag: 'MID 3' },
+      visual: { kind: 'tetra-net', faces: ['fffffLfLffffffff', 'lllRllllllRlllll', 'rrrFrrrrFrrrrrrr', 'dddddddddddddddd'] },
     }),
 
     // =========================================================================
@@ -128,7 +128,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "2R U 2R' U'",
       recognition: '3 viên wing cần đi vòng: nửa trái cạnh đáy trước → nửa trên cạnh trước-phải → nửa trên cạnh sau → nửa trái cạnh đáy trước. Mọi viên khác đứng yên.',
       tips: 'Lát 2R đưa wing ở đáy lên tầng trên, U thay viên khác vào, rồi trả lại. Chỉ 4 bước.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 0, tag: 'WING 1' },
+      visual: { kind: 'tetra-net', faces: ['fffRfffffffRffff', 'llllFlllllllllll', 'rrDrrrrLrrrrrrrr', 'ddFddddddddddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ep-02-pair-left',
@@ -138,7 +138,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "2L' U' 2L U",
       recognition: '3 viên wing cần đi vòng: nửa trên cạnh trước-trái → nửa trên cạnh sau → nửa phải cạnh đáy trước → nửa trên cạnh trước-trái. Mọi viên khác đứng yên.',
       tips: 'Gương tay trái của Wing 1.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 1, tag: 'WING 2' },
+      visual: { kind: 'tetra-net', faces: ['fLfffffffffffLff', 'llllDllllllRllll', 'rrFrrrrrrrrrrrrr', 'ddddFddddddddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ep-insert-right',
@@ -148,7 +148,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "U 2L' U' 2L",
       recognition: '3 viên wing cần đi vòng: nửa trên cạnh trước-trái → nửa phải cạnh đáy trước → nửa trên cạnh trước-phải → nửa trên cạnh trước-trái. Mọi viên khác đứng yên.',
       tips: "Mở đầu bằng U thay vì 2L' nên hướng đi của vòng 3 khác Wing 2.",
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 2, tag: 'WING 3' },
+      visual: { kind: 'tetra-net', faces: ['fDfLfffffffffFff', 'lllllllllllFllll', 'rrrrrrrFrrrrrrrr', 'ddddRddddddddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ep-insert-left',
@@ -158,7 +158,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "U 2R U' 2R'",
       recognition: '3 viên wing cần đi vòng: nửa trái cạnh đáy trước → nửa trên cạnh sau → nửa trên cạnh trước-phải → nửa trái cạnh đáy trước. Mọi viên khác đứng yên.',
       tips: 'Mở đầu bằng U thay vì 2R nên hướng đi của vòng 3 ngược với Wing 1.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 3, tag: 'WING 4' },
+      visual: { kind: 'tetra-net', faces: ['fffDfffffffLffff', 'llllRlllllllllll', 'rrFrrrrFrrrrrrrr', 'ddRddddddddddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ep-05-l3e-cw',
@@ -168,7 +168,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "2R U' 2R' U' 2R U' 2R'",
       recognition: '3 viên wing cần đi vòng: nửa trên cạnh trước-trái → nửa trên cạnh sau → nửa trên cạnh trước-phải → nửa trên cạnh trước-trái. Mọi viên khác đứng yên.',
       tips: 'Giống công thức vòng 3 cạnh của Pyraminx, thay R bằng lát 2R.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 4, tag: 'WING CW' },
+      visual: { kind: 'tetra-net', faces: ['fLfLffffffffffff', 'llllRllllllRllll', 'rrFrrrrFrrrrrrrr', 'dddddddddddddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ep-06-l3e-ccw',
@@ -178,7 +178,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "2R U 2R' U 2R U 2R'",
       recognition: '3 viên wing cần đi vòng: nửa trên cạnh trước-trái → nửa trên cạnh trước-phải → nửa trên cạnh sau → nửa trên cạnh trước-trái. Mọi viên khác đứng yên.',
       tips: "Nghịch đảo của Wing 5: chỉ đổi mọi U' thành U.",
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 5, tag: 'WING CCW' },
+      visual: { kind: 'tetra-net', faces: ['fRfRffffffffffff', 'llllFllllllFllll', 'rrLrrrrLrrrrrrrr', 'dddddddddddddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ep-double-front',
@@ -188,7 +188,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "2R' L 2R L' U 2L' U' 2L 2R U' 2R' U",
       recognition: '4 viên wing đổi chỗ theo hai cặp: nửa trên cạnh trước-trái ↔ nửa phải cạnh đáy trước, nửa trái cạnh đáy trước ↔ nửa dưới cạnh trước-trái.',
       tips: 'Hai vòng 3 nối nhau. Wing luôn sai theo số chẵn lần đổi chỗ, nên không có thế chỉ một cặp bị tráo.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 0, tag: 'WING 2-2' },
+      visual: { kind: 'tetra-net', faces: ['fDffDffffffLfLff', 'lllllllllllFllFl', 'rrrrrrrrrrrrrrrr', 'ddFdFddddddddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ep-double-right',
@@ -198,7 +198,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "U 2L R 2L U' 2L R'",
       recognition: '4 viên wing đổi chỗ theo hai cặp: nửa trên cạnh trước-trái ↔ nửa trước cạnh đáy phải, nửa phải cạnh đáy trước ↔ nửa trên cạnh trước-phải.',
       tips: "Chỉ 7 bước. Hai bước 2L liền chiều thay cho 2L' 2L'.",
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 1, tag: 'WING 2-2' },
+      visual: { kind: 'tetra-net', faces: ['fRfFfffffffffFff', 'lllllllllllDllll', 'rrrrrrrDrrrrrrFr', 'ddddRddddddLdddd'] },
     }),
 
     // =========================================================================
@@ -212,7 +212,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "r u' r' u' r u' r'",
       recognition: '3 cạnh đã ghép cần đi vòng: cạnh trước-trái → cạnh sau → cạnh trước-phải → cạnh trước-trái. Tâm cũng đang tráo: Trước ↔ Trái, Phải ↔ Đáy.',
       tips: 'Nếu 4 tâm vốn đã đúng thì sau công thức này dùng một trong ba thế Center để trả tâm.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 2, tag: 'LL CW' },
+      visual: { kind: 'tetra-net', faces: ['fLfLLLLLLfffffff', 'llRRRllllFRRllRl', 'rrFFFrrFFDrrFrrr', 'dddddddddRdddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ll-02-ccw',
@@ -222,7 +222,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "r u r' u r u r'",
       recognition: '3 cạnh đã ghép cần đi vòng: cạnh trước-trái → cạnh trước-phải → cạnh sau → cạnh trước-trái. Tâm cũng đang tráo: Trước ↔ Trái, Phải ↔ Đáy.',
       tips: 'Công thức quen thuộc của Pyraminx, xoay 2 tầng để không tách cạnh đã ghép. Nếu 4 tâm vốn đã đúng thì sau công thức này dùng một trong ba thế Center để trả tâm.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 3, tag: 'LL CCW' },
+      visual: { kind: 'tetra-net', faces: ['fRfRRRLRRfffffff', 'llFFFllllFFFllFl', 'rrLLLrrLLDrrLrrr', 'dddddddddRdddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ll-03-twoflip',
@@ -232,7 +232,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "r' l r l' u l' u' l",
       recognition: 'Cạnh trước-trái và cạnh trước-phải đúng chỗ nhưng bị lật. Tâm cũng đang tráo: Trước ↔ Phải, Đáy ↔ Trái.',
       tips: "Sledgehammer rồi u l' u' l, giống hệt Pyraminx. Nếu 4 tâm vốn đã đúng thì sau công thức này dùng một trong ba thế Center để trả tâm.",
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 4, tag: '2-FLIP' },
+      visual: { kind: 'tetra-net', faces: ['fLfRLLRRRfffffff', 'lllllllllDFFllFl', 'rrrrrrrFFFrrFrrr', 'dddddddddLdddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ll-04-sledge',
@@ -242,7 +242,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "r' l r l'",
       recognition: '3 cạnh đã ghép cần đi vòng: cạnh trước-trái → cạnh trước-phải → cạnh đáy trước → cạnh trước-trái; cạnh trước-phải và cạnh đáy trước đồng thời bị lật. Tâm cũng đang tráo: Trước ↔ Đáy, Phải ↔ Trái.',
       tips: 'Chỉ 4 bước, dùng để đưa cạnh đáy trước lên tầng trên.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 5, tag: 'LL SL' },
+      visual: { kind: 'tetra-net', faces: ['fFfDFFDDDffLLLff', 'lllllllllRRRllRl', 'rrrrrrrFFLrrFrrr', 'ddFFFddddFdddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ll-05-hedge',
@@ -252,7 +252,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "l r' l' r",
       recognition: '3 cạnh đã ghép cần đi vòng: cạnh trước-trái → cạnh đáy trước → cạnh trước-phải → cạnh trước-trái; cạnh trước-trái và cạnh đáy trước đồng thời bị lật. Tâm cũng đang tráo: Trước ↔ Đáy, Phải ↔ Trái.',
       tips: 'Gương và cũng là nghịch đảo của LL 4.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 0, tag: 'LL HG' },
+      visual: { kind: 'tetra-net', faces: ['fDfFDDDFFffRRRff', 'lllllllllRFFllFl', 'rrrrrrrLLLrrLrrr', 'ddFFFddddFdddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ll-cycle-flip',
@@ -262,7 +262,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "r' u' l' u l r",
       recognition: '3 cạnh đã ghép cần đi vòng: cạnh trước-trái → cạnh trước-phải → cạnh sau → cạnh trước-trái; cạnh trước-trái và cạnh trước-phải đồng thời bị lật. Tâm cũng đang tráo: Trước ↔ Phải, Đáy ↔ Trái.',
       tips: '6 bước, giải cùng lúc vị trí và chiều lật.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 1, tag: 'LL FLIP' },
+      visual: { kind: 'tetra-net', faces: ['fFfLFFRLLfffffff', 'llFFFllllDRRllRl', 'rrLLLrrRRFrrRrrr', 'dddddddddLdddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ll-pure-ccw',
@@ -272,7 +272,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "r u r u r' u r u r u'",
       recognition: '3 cạnh đã ghép cần đi vòng: cạnh trước-trái → cạnh trước-phải → cạnh sau → cạnh trước-trái. Bốn tâm đã đúng.',
       tips: '10 bước, dùng thay LL 2 khi 4 tâm đã đúng để khỏi phải sửa tâm.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 2, tag: 'PURE CCW' },
+      visual: { kind: 'tetra-net', faces: ['fRfRRRfRRfffffff', 'llFFFlllllFFllFl', 'rrLLLrrLLrrrLrrr', 'dddddddddddddddd'] },
     }),
     createCase('master_tetraminx', {
       id: 'mpyra-ll-pure-cw',
@@ -282,7 +282,7 @@ export const MASTER_TETRAMINX: PuzzleCatalogItem = {
       algorithm: "u r' u' r' u' r u' r' u' r'",
       recognition: '3 cạnh đã ghép cần đi vòng: cạnh trước-trái → cạnh sau → cạnh trước-phải → cạnh trước-trái. Bốn tâm đã đúng.',
       tips: 'Nghịch đảo của LL 7, dùng thay LL 1 khi 4 tâm đã đúng.',
-      visual: { kind: 'poly-variant', shape: 'tetraminx', variantIdx: 3, tag: 'PURE CW' },
+      visual: { kind: 'tetra-net', faces: ['fLfLLLfLLfffffff', 'llRRRlllllRRllRl', 'rrFFFrrFFrrrFrrr', 'dddddddddddddddd'] },
     }),
   ],
 };

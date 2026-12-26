@@ -63,7 +63,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "F' UL F UL'",
       recognition: 'Cạnh sau UB đã đúng. 3 cạnh còn lại của tầng trên cần đi thuận chiều kim đồng hồ: UF → UL → UR → UF.',
       tips: 'Công thức nền tảng: chỉ dùng 2 đỉnh F và UL ở hai đầu cạnh UF, không đụng tới tầng giữa và tầng đáy.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 0, tag: 'SLEDGE' },
+      visual: { kind: 'redi-case', top: 'uuuUFuLu', sides: ['fUfff', 'rUrrr', 'bbbbb', 'lRlll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-beg-02-hedge',
@@ -73,7 +73,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "UL F' UL' F",
       recognition: 'Cạnh sau UB đã đúng. 3 cạnh còn lại của tầng trên cần đi ngược chiều kim đồng hồ: UF → UR → UL → UF.',
       tips: 'Đây chính là Sledge Trước chạy ngược. Nhìn cạnh ở UF cần sang trái (Sledge) hay sang phải (Hedge) để chọn.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 1, tag: 'HEDGE' },
+      visual: { kind: 'redi-case', top: 'uuuFUuRu', sides: ['fUfff', 'rLrrr', 'bbbbb', 'lUlll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-beg-03-mid-right',
@@ -83,7 +83,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "UL F UL' F'",
       recognition: 'Cạnh đang ở UF thuộc về khe Trước-Phải: UF → FR → UL → UF.',
       tips: 'Giữ nguyên 3 cạnh tầng giữa còn lại. Nếu cạnh cần chèn đang ở UL, chạy ngược: F UL F\' UL\'.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 2, tag: 'MID R' },
+      visual: { kind: 'redi-case', top: 'uuuFuuFu', sides: ['fRffL', 'rrrUr', 'bbbbb', 'lUlll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-beg-04-mid-left',
@@ -93,7 +93,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "F' UL' F UL",
       recognition: 'Cạnh đang ở UF thuộc về khe Trước-Trái: UF → FL → UR → UF.',
       tips: 'Gương của Cơ Bản 3. Nếu cạnh cần chèn đang ở UR, chạy ngược: UL\' F\' UL F.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 3, tag: 'MID L' },
+      visual: { kind: 'redi-case', top: 'uuuuFuFu', sides: ['fLfRf', 'rUrrr', 'bbbbb', 'llllU'] },
     }),
     createCase('redi_cube', {
       id: 'redi-beg-05-comm',
@@ -103,7 +103,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "F UL' U UL U' F'",
       recognition: 'Cạnh cần chèn nằm tận phía sau: UB → FR → UL → UB.',
       tips: 'Bước F đưa thế này về 3-Cycle Trái Thuận (UL\' U UL U\'), bước F\' cuối trả lại. Cách này dùng được cho mọi 3-cycle khó.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 4, tag: 'COMM' },
+      visual: { kind: 'redi-case', top: 'uFuBuuuu', sides: ['ffffL', 'rrrUr', 'bRbbb', 'lUlll'] },
     }),
 
     // =========================================================================
@@ -117,7 +117,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "UR' F UR F'",
       recognition: 'Cạnh trái UL đã đúng. 3 cạnh còn lại đi thuận chiều kim đồng hồ: UF → UB → UR → UF.',
       tips: 'Chỉ dùng 2 đỉnh F và UR ở hai đầu cạnh UR, không cần xoay cả khối.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 0, tag: '3C R+' },
+      visual: { kind: 'redi-case', top: 'uRuuFuUu', sides: ['fBfff', 'rUrrr', 'bUbbb', 'lllll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-3c-02-br-ccw',
@@ -127,7 +127,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "F UR' F' UR",
       recognition: 'Cạnh trái UL đã đúng. 3 cạnh còn lại đi ngược chiều kim đồng hồ: UF → UR → UB → UF.',
       tips: 'Là 3-Cycle 1 chạy ngược, bắt đầu từ đỉnh F.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 1, tag: '3C R-' },
+      visual: { kind: 'redi-case', top: 'uUuuBuRu', sides: ['fUfff', 'rUrrr', 'bFbbb', 'lllll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-3c-03-back-left-cw',
@@ -137,7 +137,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "UL' U UL U'",
       recognition: 'Cạnh phải UR đã đúng. 3 cạnh còn lại đi thuận chiều kim đồng hồ: UF → UL → UB → UF.',
       tips: 'Dùng 2 đỉnh UL và U ở hai đầu cạnh UL. Cùng nhịp với Sledge Trước, chỉ đổi cặp đỉnh.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 2, tag: '3C L+' },
+      visual: { kind: 'redi-case', top: 'uUuBuuLu', sides: ['fUfff', 'rrrrr', 'bFbbb', 'lUlll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-3c-04-back-left',
@@ -147,7 +147,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "U UL' U' UL",
       recognition: 'Cạnh phải UR đã đúng. 3 cạnh còn lại đi ngược chiều kim đồng hồ: UF → UB → UL → UF.',
       tips: 'Là 3-Cycle 3 chạy ngược.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 3, tag: '3C L-' },
+      visual: { kind: 'redi-case', top: 'uLuFuuUu', sides: ['fBfff', 'rrrrr', 'bUbbb', 'lUlll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-3c-05-back-cw',
@@ -157,7 +157,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "U' UR U UR'",
       recognition: 'Cạnh trước UF đã đúng. 3 cạnh còn lại đi thuận chiều kim đồng hồ: UL → UB → UR → UL.',
       tips: 'Giải thẳng ở phía sau bằng 2 đỉnh U và UR thay vì xoay y2 rồi dùng Sledge Trước.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 4, tag: '3C B+' },
+      visual: { kind: 'redi-case', top: 'uRuBUuuu', sides: ['fffff', 'rLrrr', 'bUbbb', 'lUlll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-3c-06-back-ccw',
@@ -167,7 +167,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "UR U' UR' U",
       recognition: 'Cạnh trước UF đã đúng. 3 cạnh còn lại đi ngược chiều kim đồng hồ: UL → UR → UB → UL.',
       tips: 'Là 3-Cycle 5 chạy ngược.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 5, tag: '3C B-' },
+      visual: { kind: 'redi-case', top: 'uLuUBuuu', sides: ['fffff', 'rUrrr', 'bUbbb', 'lRlll'] },
     }),
 
     // =========================================================================
@@ -181,7 +181,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "F UR' F UL F UR UL'",
       recognition: 'Không cạnh trên nào đúng vị trí, 4 cạnh đổi chỗ theo 2 cặp kề nhau: UF ↔ UR và UB ↔ UL.',
       tips: '7 bước là ngắn nhất có thể. Đỉnh F luôn xoay thuận cả 3 lần.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 0, tag: 'Z-R' },
+      visual: { kind: 'redi-case', top: 'uLuBFuRu', sides: ['fUfff', 'rUrrr', 'bUbbb', 'lUlll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-22-02-adj-left',
@@ -191,7 +191,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "UL' U UL' F' UL' U' F",
       recognition: 'Gương của 2-2 Swap 1, 4 cạnh trên đổi chỗ theo 2 cặp kề nhau: UF ↔ UL và UB ↔ UR.',
       tips: 'Đỉnh UL luôn xoay ngược cả 3 lần. Muốn chỉ nhớ một công thức thì xoay cả khối y rồi dùng 2-2 Swap 1.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 1, tag: 'Z-L' },
+      visual: { kind: 'redi-case', top: 'uRuFBuLu', sides: ['fUfff', 'rUrrr', 'bUbbb', 'lUlll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-22-03-opp-h',
@@ -201,7 +201,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "UR' F UR F UL F UL'",
       recognition: '4 cạnh trên đổi chỗ theo 2 cặp đối diện, giống H-Perm: UF ↔ UB và UL ↔ UR.',
       tips: '7 bước là ngắn nhất có thể. Khối đối xứng nên cầm từ mặt nào cũng dùng được.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 2, tag: 'H-SWP' },
+      visual: { kind: 'redi-case', top: 'uUuUUuUu', sides: ['fBfff', 'rLrrr', 'bFbbb', 'lRlll'] },
     }),
 
     // =========================================================================
@@ -215,7 +215,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "F UR' UL F UR F UL'",
       recognition: 'Còn đúng khe giữa FR chưa xong. Cạnh khe đổi chỗ với cạnh trước, 2 cạnh trên khác cũng đổi chỗ: UF ↔ FR và UB ↔ UL.',
       tips: 'Giải nốt cạnh giữa cuối cùng lúc với tầng trên trong 7 bước.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 0, tag: 'LS 2-2' },
+      visual: { kind: 'redi-case', top: 'uLuBuuFu', sides: ['fRffU', 'rrrFr', 'bUbbb', 'lUlll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-ls-02-5cycle-a',
@@ -225,7 +225,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "UL F UL' UR' F' UR",
       recognition: 'Khe FR và cả 4 cạnh trên đều sai, đi thành một vòng: UF → FR → UL → UR → UB → UF.',
       tips: 'Nửa đầu UL F UL\' đưa cạnh xuống khe, nửa sau UR\' F\' UR khép tầng trên.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 1, tag: 'LS 5A' },
+      visual: { kind: 'redi-case', top: 'uUuUBuFu', sides: ['fRffL', 'rUrUr', 'bFbbb', 'lRlll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-ls-03-5cycle-b',
@@ -235,7 +235,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "UR' F UR UL F' UL'",
       recognition: 'Vòng ngược của 5-Cycle A, cạnh thuộc khe FR đang ở UL: UF → UB → UR → UL → FR → UF.',
       tips: 'Là Last Slot 2 chạy ngược.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 2, tag: 'LS 5B' },
+      visual: { kind: 'redi-case', top: 'uRuRUuUu', sides: ['fBffU', 'rLrFr', 'bUbbb', 'lFlll'] },
     }),
     createCase('redi_cube', {
       id: 'redi-ls-04-5cycle-c',
@@ -245,7 +245,7 @@ export const REDI_CUBE: PuzzleCatalogItem = {
       algorithm: "UR' UL F UR UL' F'",
       recognition: 'Cạnh thuộc khe FR đang ở UF, giống 5-Cycle A nhưng UL và UB đi khác: UF → FR → UL → UB → UR → UF.',
       tips: 'Phân biệt với 5-Cycle A bằng cạnh đang ở UL: nếu nó thuộc về UB thì là thế này.',
-      visual: { kind: 'poly-variant', shape: 'redi', variantIdx: 3, tag: 'LS 5C' },
+      visual: { kind: 'redi-case', top: 'uRuBFuFu', sides: ['fRffL', 'rUrUr', 'bUbbb', 'lUlll'] },
     }),
   ],
 };

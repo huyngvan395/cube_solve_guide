@@ -301,6 +301,72 @@ export const PuzzleEmblemIcon: FC<{
 // ============================================================================
 // 2. CASE VISUAL PREVIEW DIAGRAM FOR EVERY CASE IN THE CASE LIST & DETAIL PAGE
 // ============================================================================
+// The colours of the 3D Pyraminx, which the bottom colour setting does not change
+const TETRA_FILL: Record<string, string> = {
+  F: '#22c55e',
+  L: '#ef4444',
+  R: '#3b82f6',
+  D: '#facc15',
+};
+
+/** Pieces that are already solved (lowercase) are dimmed so the case stands out. */
+const stickerOpacity = (colour: string) => (colour === colour.toLowerCase() ? 0.3 : 1);
+
+/** Sticker outlines of one face of the tetrahedron net: 0 = F, 1 = L, 2 = R, 3 = D. */
+function tetraFaceCells(face: number, n: number): { index: number; points: Pt[] }[] {
+  const w = 58 / n;
+  const h = 50.2 / n;
+  const pointsUp = face === 0;
+  const left = [31, 2, 60, 31][face];
+  const top = face === 3 ? 60.2 : 10;
+  const cells: Pt[][] = [];
+  for (let r = 0; r < n; r++) {
+    const count = pointsUp ? 2 * r + 1 : 2 * (n - r) - 1;
+    const x0 = left + ((pointsUp ? n - 1 - r : r) * w) / 2;
+    for (let c = 0; c < count; c++) {
+      const x = x0 + (c * w) / 2;
+      const cellUp = pointsUp === (c % 2 === 0);
+      const base = top + (cellUp ? r + 1 : r) * h;
+      const tip = top + (cellUp ? r : r + 1) * h;
+      cells.push([[x, base], [x + w / 2, tip], [x + w, base]]);
+    }
+  }
+  if (n !== 4) return cells.map((points, index) => ({ index, points }));
+
+  // On Master Pyraminx a corner sticker covers the tip and the triangle behind it
+  const corners = pointsUp ? [[0, 2], [9, 10], [15, 14]] : [[0, 1], [6, 5], [15, 13]];
+  const joined = corners.map(([tip, inner]) => {
+    const shared = cells[inner].filter((p) => cells[tip].some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.01));
+    const apex = (cell: Pt[]) => cell.find((p) => !shared.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.01))!;
+    return { index: tip, points: [apex(cells[tip]), shared[0], apex(cells[inner]), shared[1]] };
+  });
+  const used = corners.flat();
+  return [...cells.map((points, index) => ({ index, points })).filter((c) => !used.includes(c.index)), ...joined];
+}
+
+/** Turns a point of the front side a quarter at a time around the diagram centre: front, right, back, left. */
+const turnPt = ([x, y]: Pt, turns: number): Pt => {
+  let [dx, dy] = [x - 60, y - 60];
+  for (let i = 0; i < turns; i++) [dx, dy] = [dy, -dx];
+  return [60 + dx, 60 + dy];
+};
+
+// Redi stickers on a 48-wide face: corners are thirds, edges reach the middle of the face
+const REDI_EDGE: Pt[] = [[60, 60], [52, 52], [52, 36], [68, 36], [68, 52]];
+const REDI_CORNER: Pt[] = [[36, 36], [52, 36], [52, 52], [36, 52]];
+const REDI_TOP: Pt[][] = [
+  REDI_CORNER,
+  REDI_EDGE,
+  REDI_CORNER.map((p) => turnPt(p, 3)),
+  REDI_EDGE.map((p) => turnPt(p, 1)),
+  REDI_EDGE.map((p) => turnPt(p, 3)),
+  REDI_CORNER.map((p) => turnPt(p, 1)),
+  REDI_EDGE.map((p) => turnPt(p, 2)),
+  REDI_CORNER.map((p) => turnPt(p, 2)),
+];
+// Same outlines on the front side, which hangs below the top face
+const REDI_SIDE: Pt[][] = [0, 1, 2, 3, 4].map((i) => REDI_TOP[i].map(([x, y]): Pt => [x, y + 50]));
+
 export const PuzzleCaseDiagram: FC<{
   visual: CaseVisualSpec;
   size?: number;
@@ -681,53 +747,45 @@ export const PuzzleCaseDiagram: FC<{
     );
   }
 
-  // PYRAMINX LBL & FULL L4E CASE DIAGRAM
-  if (visual.kind === 'pyraminx-l4e') {
-    const isFlippedD = visual.submode === 'flipped-d';
-    const isTopD = visual.submode === 'sep-d' || visual.submode === 'conn-d' || visual.submode === 'l4e-down';
-    const leftEdgeColor =
-      visual.submode === 'two-flip' || visual.submode === 'left-insert' || visual.submode === 'conn-d'
-        ? '#ef4444'
-        : visual.submode === 'flipped-d'
-        ? '#f97316'
-        : '#3b82f6';
-    const rightEdgeColor =
-      visual.submode === 'two-flip' || visual.submode === 'right-insert' || visual.submode === 'sep-d'
-        ? '#3b82f6'
-        : visual.submode === 'sledge' || visual.submode === 'hedge'
-        ? '#facc15'
-        : '#ef4444';
-    const bottomEdgeColor = isFlippedD
-      ? '#ef4444'
-      : isTopD
-      ? '#facc15'
-      : '#22c55e';
-
+  // PYRAMINX AND MASTER PYRAMINX: the four faces laid flat, L | F | R above D
+  if (visual.kind === 'tetra-net') {
     return (
       <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-        <polygon points="60,14 14,98 106,98" fill="#0f172a" stroke="#334155" strokeWidth="2.5" strokeLinejoin="round" />
-        <polygon points="60,17 46,43 74,43" fill="#22c55e" stroke="#0f172a" strokeWidth="2" />
-        <polygon points="45,45 31,71 59,71" fill={leftEdgeColor} stroke="#ffffff" strokeWidth="1.3" />
-        <polygon points="46,45 74,45 60,71" fill="#22c55e" stroke="#0f172a" strokeWidth="2" />
-        <polygon points="75,45 61,71 89,71" fill={rightEdgeColor} stroke="#ffffff" strokeWidth="1.3" />
-        <polygon points="30,73 17,96 44,96" fill="#22c55e" stroke="#0f172a" strokeWidth="2" />
-        <polygon points="32,73 58,73 45,96" fill="#22c55e" stroke="#0f172a" strokeWidth="2" />
-        <polygon
-          points="60,73 47,96 73,96"
-          fill={bottomEdgeColor}
-          stroke="#ffffff"
-          strokeWidth={isFlippedD || isTopD ? '1.6' : '0.8'}
-        />
-        <polygon points="62,73 88,73 75,96" fill="#22c55e" stroke="#0f172a" strokeWidth="2" />
-        <polygon points="90,73 76,96 103,96" fill="#22c55e" stroke="#0f172a" strokeWidth="2" />
+        {visual.faces.map((stickers, face) =>
+          tetraFaceCells(face, Math.sqrt(stickers.length)).map(({ index, points }) => (
+            <polygon
+              key={`${face}-${index}`}
+              points={ptsToSvg(points)}
+              fill={TETRA_FILL[stickers[index].toUpperCase()]}
+              fillOpacity={stickerOpacity(stickers[index])}
+              stroke="#0f172a"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+          ))
+        )}
+      </svg>
+    );
+  }
 
-        {visual.badge && (
-          <g>
-            <rect x="43" y="47" width="34" height="17" rx="5" fill="#0f172a" fillOpacity="0.88" stroke="#38bdf8" strokeWidth="1" />
-            <text x="60" y="59" textAnchor="middle" fill="#f8fafc" fontSize="10" fontWeight="bold">
-              {visual.badge}
-            </text>
-          </g>
+  // REDI CUBE: top face with the upper two thirds of the side faces folded out around it
+  if (visual.kind === 'redi-case') {
+    const sticker = (key: string, colour: string, points: Pt[]) => (
+      <polygon
+        key={key}
+        points={ptsToSvg(points)}
+        fill={YELLOW_BOTTOM_FILL[colour.toUpperCase()]}
+        fillOpacity={stickerOpacity(colour)}
+        stroke="#0f172a"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+    );
+    return (
+      <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
+        {REDI_TOP.map((points, i) => sticker(`u-${i}`, visual.top[i], points))}
+        {visual.sides.map((side, s) =>
+          REDI_SIDE.map((points, i) => sticker(`${s}-${i}`, side[i], points.map((p) => turnPt(p, s))))
         )}
       </svg>
     );
@@ -1020,15 +1078,9 @@ export const PuzzleCaseDiagram: FC<{
 
   // EXTENDED POLYHEDRAL VARIANTS
   if (visual.kind === 'poly-variant') {
-    const mapShapeToId: Record<'fto' | 'kilominx' | 'redi' | 'tetraminx', SupportedPuzzleId> = {
-      fto: 'fto',
-      kilominx: 'kilominx',
-      redi: 'redi_cube',
-      tetraminx: 'master_tetraminx',
-    };
     return (
       <div className={`relative inline-flex items-center justify-center ${className}`}>
-        <PuzzleEmblemIcon puzzleId={mapShapeToId[visual.shape]} size={size} />
+        <PuzzleEmblemIcon puzzleId={visual.shape} size={size} />
         {visual.tag && (
           <span className="absolute bottom-0.5 right-0.5 px-1 py-0.5 rounded bg-slate-950/90 border border-cyan-500/40 text-[8px] font-extrabold text-cyan-300 leading-none">
             {visual.tag}

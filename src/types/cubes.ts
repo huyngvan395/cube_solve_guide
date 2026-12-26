@@ -48,21 +48,18 @@ export type CaseVisualSpec =
       edges: [string, string];
     }
   | {
-      kind: 'pyraminx-l4e';
-      submode:
-        | 'right-insert'
-        | 'left-insert'
-        | 'two-flip'
-        | 'cw-cycle'
-        | 'ccw-cycle'
-        | 'sledge'
-        | 'hedge'
-        | 'l4e-down'
-        | 'solved-d'
-        | 'flipped-d'
-        | 'sep-d'
-        | 'conn-d';
-      badge?: string;
+      kind: 'tetra-net';
+      // Stickers of the F, L, R, D faces of Pyraminx (9 triangles) or Master Pyraminx (16), row by row
+      // as drawn: F points up, the other three point down around it. Lowercase = the piece is solved.
+      faces: [string, string, string, string];
+    }
+  | {
+      kind: 'redi-case';
+      // Lowercase = the piece is solved.
+      top: string; // U face without a centre, row by row with the back row first
+      // Front, right, back, left faces, each seen upright from outside:
+      // top-left corner, top edge, top-right corner, left edge, right edge
+      sides: [string, string, string, string];
     }
   | {
       kind: 'megaminx-ll';
@@ -97,7 +94,7 @@ export type CaseVisualSpec =
     }
   | {
       kind: 'poly-variant';
-      shape: 'fto' | 'kilominx' | 'redi' | 'tetraminx';
+      shape: 'fto' | 'kilominx';
       variantIdx: number;
       tag?: string;
     };

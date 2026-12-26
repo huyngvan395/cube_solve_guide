@@ -64,7 +64,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R U' R' U' R U' R'",
       recognition: 'Tầng đáy đã giải xong • 3 cạnh tầng trên đều không lật, cần dịch chuyển sang Trái.',
       tips: 'Thuần 2 trục <R, U\'>, nhịp cực đều và nhanh dưới 0.6s.',
-      visual: { kind: 'pyraminx-l4e', submode: 'cw-cycle', badge: 'CW' },
+      visual: { kind: 'tetra-net', faces: ['fLfLfffff', 'llRllllRl', 'rrFrrFrrr', 'ddddddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-lbl-02-ccw',
@@ -74,7 +74,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R U R' U R U R'",
       recognition: 'Tầng đáy đã giải xong • 3 cạnh tầng trên đều không lật, cần dịch chuyển sang Phải.',
       tips: 'Ngược chiều hoàn toàn với LBL 1 (đổi mọi U\' thành U).',
-      visual: { kind: 'pyraminx-l4e', submode: 'ccw-cycle', badge: 'CCW' },
+      visual: { kind: 'tetra-net', faces: ['fRfRfffff', 'llFllllFl', 'rrLrrLrrr', 'ddddddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-lbl-03-sledge',
@@ -84,7 +84,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R' L R L'",
       recognition: 'Tổ hợp 4 bước cốt lõi: kéo Phải xuống → kéo Trái xuống → đẩy Phải lên → đẩy Trái lên.',
       tips: 'Công thức nền tảng số 1 dùng để giải cả cạnh đáy lẫn 2-Edge Flip trên Pyraminx.',
-      visual: { kind: 'pyraminx-l4e', submode: 'sledge', badge: 'SL' },
+      visual: { kind: 'tetra-net', faces: ['fFfDffLff', 'lllllllRl', 'rrrrrFrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-lbl-04-hedge',
@@ -94,7 +94,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "L R' L' R",
       recognition: 'Đảo ngược chính xác của Sledgehammer (mở từ trục Trái L xuống trước).',
       tips: 'Kết hợp Sledge và Hedge giúp bạn xử lý mọi góc nhìn mà không cần xoay thân khối.',
-      visual: { kind: 'pyraminx-l4e', submode: 'hedge', badge: 'HG' },
+      visual: { kind: 'tetra-net', faces: ['fDfFffRff', 'lllllllFl', 'rrrrrLrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-lbl-05-twoflip',
@@ -105,7 +105,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       altAlgorithms: ["L R' L' R U' R U R'"],
       recognition: 'Tầng đáy đã giải xong • 2 cạnh phía trước tầng trên (UL & UR) đúng chỗ nhưng bị lật ngược màu.',
       tips: 'Chính là Sledgehammer + U + cắm ngược tay trái (L\' U\' L) — dễ thuộc nhất trong 5 LBL!',
-      visual: { kind: 'pyraminx-l4e', submode: 'two-flip', badge: '2F' },
+      visual: { kind: 'tetra-net', faces: ['fLfRfffff', 'lllllllFl', 'rrrrrFrrr', 'ddddddddd'] },
     }),
 
     // =========================================================================
@@ -121,7 +121,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R U' R' U' R U' R'",
       recognition: 'Cạnh đáy DF đã giải đúng • 3 cạnh tầng U tạo chu trình thuận chiều (Headlights đều).',
       tips: 'Dùng ngón trỏ trái búng U\' liên hoàn không dừng cổ tay.',
-      visual: { kind: 'pyraminx-l4e', submode: 'solved-d', badge: '01' },
+      visual: { kind: 'tetra-net', faces: ['fLfLfffff', 'llRllllRl', 'rrFrrFrrr', 'ddddddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-02',
@@ -131,27 +131,27 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R U R' U R U R'",
       recognition: 'Cạnh đáy DF đã giải đúng • 3 cạnh tầng U tạo chu trình ngược chiều.',
       tips: 'Ngón trỏ phải đẩy U kết hợp cổ tay phải R-R\' dưới 0.55s.',
-      visual: { kind: 'pyraminx-l4e', submode: 'solved-d', badge: '02' },
+      visual: { kind: 'tetra-net', faces: ['fRfRfffff', 'llFllllFl', 'rrLrrLrrr', 'ddddddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-03',
-      name: 'L4E 03 - D-Edge Đúng: 2-Edge Flip Phải',
+      name: 'L4E 03 - D-Edge Đúng: CCW 3-Cycle + Lật 2 Cạnh',
       level: 'speed',
       group: 'L4E - D-Edge Đã Đúng',
       algorithm: "R' U' L' U L R",
-      recognition: 'Cạnh đáy DF đã đúng • 3 cạnh tầng U vừa đổi vị trí vừa lật 2 cạnh kề bên Phải.',
+      recognition: 'Cạnh đáy DF đã đúng • 3 cạnh tầng U cần xoay vòng ngược kim, 2 viên đang ở phía trước (UL và UR) bị lật.',
       tips: 'Chỉ 6 bước siêu ngắn dạng setup R\' + (U\' L\' U L) + R!',
-      visual: { kind: 'pyraminx-l4e', submode: 'solved-d', badge: '03' },
+      visual: { kind: 'tetra-net', faces: ['fFfLfffff', 'llFllllRl', 'rrLrrRrrr', 'ddddddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-04',
-      name: 'L4E 04 - D-Edge Đúng: 2-Edge Flip Trái',
+      name: 'L4E 04 - D-Edge Đúng: CW 3-Cycle + Lật 2 Cạnh',
       level: 'speed',
       group: 'L4E - D-Edge Đã Đúng',
       algorithm: "R' L' U' L U R",
-      recognition: 'Cạnh đáy DF đã đúng • Gương đối xứng của L4E 03 (2 cạnh lật kèm chu trình ngược).',
+      recognition: 'Cạnh đáy DF đã đúng • 3 cạnh tầng U cần xoay vòng thuận kim, 2 viên đang ở UR và UB bị lật.',
       tips: 'Chỉ 6 bước cực mượt — rất dễ nhớ vì là đảo ngược chính xác của L4E 03!',
-      visual: { kind: 'pyraminx-l4e', submode: 'solved-d', badge: '04' },
+      visual: { kind: 'tetra-net', faces: ['fLfFfffff', 'llFllllRl', 'rrRrrLrrr', 'ddddddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-05',
@@ -161,7 +161,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R' U L' U' L U' R",
       recognition: 'Cạnh đáy DF và cạnh trên-trái (UL) đã đúng, 2 cạnh UR và UB đúng vị trí nhưng bị lật ngược tại chỗ.',
       tips: "7 bước, bắt đầu bằng R' và kết thúc bằng R.",
-      visual: { kind: 'pyraminx-l4e', submode: 'solved-d', badge: '05' },
+      visual: { kind: 'tetra-net', faces: ['RFRLfffff', 'llFFFllRl', 'LLLrrRrrr', 'ddddddddd'] },
     }),
 
     // --- NHÓM B: FLIPPED D-EDGE (6 CASES - Cạnh DF đúng khe nhưng bị lật ngược) ---
@@ -173,7 +173,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "L' U L R U R'",
       recognition: 'Cạnh DF nằm đúng khe nhưng bị lật ngược • Cạnh tầng U khớp màu mặt Trái (1 cạnh U bị lật).',
       tips: 'Chỉ 6 bước (L\' U L) + (R U R\') — một trong những case Flipped nhanh nhất L4E!',
-      visual: { kind: 'pyraminx-l4e', submode: 'flipped-d', badge: '06' },
+      visual: { kind: 'tetra-net', faces: ['RLRFffDff', 'llRFFllRl', 'LLFrrLrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-07',
@@ -183,7 +183,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R U' R' L' U' L",
       recognition: 'Đối xứng của L4E 06: Cạnh DF bị lật ngược, cạnh tầng U khớp màu mặt Phải.',
       tips: '6 bước (R U\' R\') + (L\' U\' L) cực thuận 2 tay.',
-      visual: { kind: 'pyraminx-l4e', submode: 'flipped-d', badge: '07' },
+      visual: { kind: 'tetra-net', faces: ['LFLRffDff', 'llFRRllRl', 'FFLrrLrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-08',
@@ -193,7 +193,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R' L R L' R U' R'",
       recognition: 'Cạnh DF và cạnh trên-phải (UR) đúng vị trí nhưng bị lật ngược, 2 cạnh UL và UB đã đúng.',
       tips: 'Sledgehammer (R\' L R L\') nối thẳng R U\' R\' không dừng nhịp.',
-      visual: { kind: 'pyraminx-l4e', submode: 'flipped-d', badge: '08' },
+      visual: { kind: 'tetra-net', faces: ['RFRRffDff', 'llFFFllRl', 'LLLrrLrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-09',
@@ -203,7 +203,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "L' U L' R' L' R' U R'",
       recognition: 'Cạnh DF bị lật ngược tại chỗ, cả 3 cạnh tầng U đều bị lật và xoay vòng.',
       tips: '8 bước tối ưu không cần xoay thân khối.',
-      visual: { kind: 'pyraminx-l4e', submode: 'flipped-d', badge: '09' },
+      visual: { kind: 'tetra-net', faces: ['RLRRffDff', 'llRFFllFl', 'LLLrrFrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-10',
@@ -213,7 +213,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "L R L U' L' R L' R",
       recognition: 'Cả cạnh DF lẫn 3 cạnh tầng U đều bị lật màu kèm hoán vị vòng tròn.',
       tips: 'Nhận diện tức thì: không có viên cạnh nào trong 4 viên cuối khớp đúng hướng màu!',
-      visual: { kind: 'pyraminx-l4e', submode: 'flipped-d', badge: '10' },
+      visual: { kind: 'tetra-net', faces: ['RRRFffDff', 'llFFFllLl', 'LLRrrLrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-11',
@@ -223,7 +223,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "L' R U L' U R L U' R' L R'",
       recognition: 'Cả 4 viên cạnh cuối (DF + 3 cạnh U) đều ở ĐÚNG vị trí nhưng đồng loạt bị lật ngược màu.',
       tips: 'Case dài nhất nhóm L4E — nhận diện ngay khi thấy 4 cạnh đứng đúng chỗ nhưng đều ngược màu.',
-      visual: { kind: 'pyraminx-l4e', submode: 'flipped-d', badge: '11' },
+      visual: { kind: 'tetra-net', faces: ['LRLFffDff', 'llFRRllLl', 'FFRrrLrrr', 'ddFdddddd'] },
     }),
 
     // --- NHÓM C: D-EDGE TÁCH RỜI TRÊN TẦNG U (12 CASES — Hướng Khớp Phải) ---
@@ -235,7 +235,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R U' R'",
       recognition: 'Cạnh đáy nằm ở tầng U, 3 cạnh còn lại tự khớp hoàn hảo sau 1 cú cắm R U\' R\'.',
       tips: 'Case ngắn nhất toàn bộ L4E (3 bước < 0.25s)!',
-      visual: { kind: 'pyraminx-l4e', submode: 'sep-d', badge: '12' },
+      visual: { kind: 'tetra-net', faces: ['RFRfffLff', 'llFFFllDl', 'LLLrrrrrr', 'ddRdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-13',
@@ -245,7 +245,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R U R'",
       recognition: 'Cạnh đáy nằm ở tầng U phía sau-phải, cắm thẳng 3 bước R U R\' kết thúc luôn khối.',
       tips: 'Đẩy R lên bằng cổ tay, ngón trỏ phải búng U rồi hạ R\'.',
-      visual: { kind: 'pyraminx-l4e', submode: 'sep-d', badge: '13' },
+      visual: { kind: 'tetra-net', faces: ['LLLfffFff', 'llFRRllRl', 'FFDrrrrrr', 'ddLdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-14',
@@ -255,7 +255,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R' L R L'",
       recognition: 'Cạnh đáy ở tầng U kèm thanh màu đối xứng cho phép dứt điểm chỉ bằng 1 Sledgehammer!',
       tips: 'Luôn kiểm tra xem thế L4E có phải 1 Sledge 4 bước không trước khi chạy công thức dài.',
-      visual: { kind: 'pyraminx-l4e', submode: 'sep-d', badge: '14' },
+      visual: { kind: 'tetra-net', faces: ['fFfDffLff', 'lllllllRl', 'rrrrrFrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-15',
@@ -265,7 +265,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "L' U L R U' R'",
       recognition: 'Cạnh đáy tách rời trên tầng U, ghép cặp bằng L\' U L rồi đóng gọn R U\' R\'.',
       tips: 'Hai tổ hợp 3-move nối liền cực kỳ mượt và dễ nhớ.',
-      visual: { kind: 'pyraminx-l4e', submode: 'sep-d', badge: '15' },
+      visual: { kind: 'tetra-net', faces: ['fFfLffLff', 'llRllllDl', 'rrFrrRrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-16',
@@ -274,8 +274,8 @@ export const PYRAMINX: PuzzleCatalogItem = {
       group: 'L4E - D-Edge Tách Rời',
       algorithm: "L R' L' R' U R'",
       recognition: 'Cạnh đáy nằm ở tầng U, có 1 cặp cạnh kề tạo thanh màu lệch bên Phải.',
-      tips: 'Chú ý hai bước R\' liên tiếp nhập thành R (ngược chiều) -> L R\' L\' R\' U R\'.',
-      visual: { kind: 'pyraminx-l4e', submode: 'sep-d', badge: '16' },
+      tips: 'Là Hedgeslammer bỏ bước cuối (L R\' L\') rồi nối R\' U R\'.',
+      visual: { kind: 'tetra-net', faces: ['LLLLffRff', 'llFRRllFl', 'FFDrrRrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-17',
@@ -283,9 +283,9 @@ export const PYRAMINX: PuzzleCatalogItem = {
       level: 'speed',
       group: 'L4E - D-Edge Tách Rời',
       algorithm: "R U R L R L'",
-      recognition: 'Cạnh đáy tách rời trên tầng U, màu đáy hướng sang phải-trước kèm cạnh DF chưa lật.',
+      recognition: 'Cạnh đáy ở tầng U phía trước-phải, màu đáy hướng ra mặt Trước. Khe DF đang chứa cạnh Trước-Phải.',
       tips: 'Chỉ 6 bước siêu gọn kết thúc bằng 3 bước L R L\'.',
-      visual: { kind: 'pyraminx-l4e', submode: 'sep-d', badge: '17' },
+      visual: { kind: 'tetra-net', faces: ['LLLDffFff', 'llLRRllRl', 'FFFrrFrrr', 'ddRdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-18',
@@ -295,7 +295,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R U R' U' R U' R'",
       recognition: 'Cạnh đáy nằm ở tầng U, 2 cạnh bên tạo đèn pha ngược — giải hoàn toàn bằng tay Phải!',
       tips: 'Thuần 2-gen <R, U> tốc độ cực đại (< 0.55s)!',
-      visual: { kind: 'pyraminx-l4e', submode: 'sep-d', badge: '18' },
+      visual: { kind: 'tetra-net', faces: ['RFRLffRff', 'lllFFllDl', 'LLrrrFrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-19',
@@ -303,9 +303,9 @@ export const PYRAMINX: PuzzleCatalogItem = {
       level: 'speed',
       group: 'L4E - D-Edge Tách Rời',
       algorithm: "L' U' L U' R U' R'",
-      recognition: 'Cạnh đáy ở tầng U phía trái, tách bằng L\' U\' L rồi đưa về cắm R U\' R\'.',
+      recognition: 'Cạnh đáy ở tầng U phía trước-phải, màu đáy hướng ra mặt Trước. Khe DF đang chứa cạnh Trước-Trái, màu Trái quay ra Trước.',
       tips: 'Nhịp 3 + 1 + 3 rất dễ nhớ: (L\' U\' L) + U\' + (R U\' R\').',
-      visual: { kind: 'pyraminx-l4e', submode: 'sep-d', badge: '19' },
+      visual: { kind: 'tetra-net', faces: ['fRfDffLff', 'llRllllFl', 'rrLrrFrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-20',
@@ -313,9 +313,9 @@ export const PYRAMINX: PuzzleCatalogItem = {
       level: 'speed',
       group: 'L4E - D-Edge Tách Rời',
       algorithm: "L' U L U R U' R'",
-      recognition: 'Tương tự L4E 19 nhưng màu cạnh kề tầng U đảo chiều (cần U ở giữa thay vì U\').',
+      recognition: 'Cạnh đáy ở tầng U phía sau, màu đáy hướng ra mặt Phải. Khe DF đang chứa cạnh Trước-Phải.',
       tips: '(L\' U L) + U + (R U\' R\') — không đổi vị trí ngón cái.',
-      visual: { kind: 'pyraminx-l4e', submode: 'sep-d', badge: '20' },
+      visual: { kind: 'tetra-net', faces: ['LfLLffFff', 'llFRRllll', 'FFDrrRrrr', 'ddRdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-21',
@@ -323,9 +323,9 @@ export const PYRAMINX: PuzzleCatalogItem = {
       level: 'speed',
       group: 'L4E - D-Edge Tách Rời',
       algorithm: "L' U L U' R U R'",
-      recognition: 'Cạnh đáy ở tầng U có màu đáy hướng sang Trái-Trước, kết thúc bằng cắm R U R\'.',
+      recognition: 'Cạnh đáy ở tầng U phía sau, màu đáy hướng ra mặt Phải. Khe DF đang chứa cạnh sau (Trái-Phải).',
       tips: '(L\' U L) + U\' + (R U R\') dễ nhận diện nhờ hai cụm 3 bước cân xứng.',
-      visual: { kind: 'pyraminx-l4e', submode: 'sep-d', badge: '21' },
+      visual: { kind: 'tetra-net', faces: ['LRLFffRff', 'llFRRllFl', 'FFDrrLrrr', 'ddLdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-22',
@@ -335,7 +335,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R' U' L' U L R' U' R'",
       recognition: 'Cạnh đáy tách rời trên tầng U, 2 cạnh trước-sau tạo mẫu chéo lệch phải.',
       tips: 'Bắt đầu y hệt L4E 03 (R\' U\' L\' U L) rồi kết thúc bằng R\' U\' R\'.',
-      visual: { kind: 'pyraminx-l4e', submode: 'sep-d', badge: '22' },
+      visual: { kind: 'tetra-net', faces: ['RFRFffLff', 'llFFFllRl', 'LLDrrLrrr', 'ddRdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-23',
@@ -345,7 +345,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "L' U' L' R' L' R' U R'",
       recognition: 'Cạnh đáy tách rời trên tầng U kèm 2 cạnh tầng trên lật đối xứng.',
       tips: 'Chỉ 8 bước tối ưu không dùng mặt B sau lưng.',
-      visual: { kind: 'pyraminx-l4e', submode: 'sep-d', badge: '23' },
+      visual: { kind: 'tetra-net', faces: ['fLfDffLff', 'llFllllFl', 'rrRrrFrrr', 'ddRdddddd'] },
     }),
 
     // --- NHÓM D: D-EDGE DÍNH / ĐỐI XỨNG TRÊN TẦNG U (12 CASES — Hướng Khớp Trái) ---
@@ -357,7 +357,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "L' U L",
       recognition: 'Gương trái của L4E 12: Cạnh đáy sẵn ở tầng U, chỉ cần cắm L\' U L là xong toàn khối!',
       tips: '3 bước siêu tốc tay trái dưới 0.25s.',
-      visual: { kind: 'pyraminx-l4e', submode: 'conn-d', badge: '24' },
+      visual: { kind: 'tetra-net', faces: ['LfLFffRff', 'llRRRllll', 'FFFrrDrrr', 'ddLdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-25',
@@ -367,7 +367,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "L' U' L",
       recognition: 'Gương trái của L4E 13: Cạnh đáy ở tầng U phía sau-trái, cắm thẳng 3 bước L\' U\' L.',
       tips: 'Kéo L\' bằng cổ tay trái, trỏ trái búng U\' rồi đóng L.',
-      visual: { kind: 'pyraminx-l4e', submode: 'conn-d', badge: '25' },
+      visual: { kind: 'tetra-net', faces: ['RfRRffFff', 'llDFFllll', 'LLFrrLrrr', 'ddRdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-26',
@@ -377,7 +377,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "L R' L' R",
       recognition: 'Gương của Sledgehammer: dứt điểm trọn vẹn 4 cạnh cuối chỉ bằng 1 Hedgeslammer!',
       tips: 'Phát hiện nhanh khi thấy thanh màu chéo mở ra bên tay Trái.',
-      visual: { kind: 'pyraminx-l4e', submode: 'conn-d', badge: '26' },
+      visual: { kind: 'tetra-net', faces: ['fDfFffRff', 'lllllllFl', 'rrrrrLrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-27',
@@ -386,8 +386,8 @@ export const PYRAMINX: PuzzleCatalogItem = {
       group: 'L4E - D-Edge Dính & Đối Xứng',
       algorithm: "L R' L' R' U' R'",
       recognition: 'Cạnh đáy dính với cụm cạnh tầng U, màu lệch đối xứng phải-trước.',
-      tips: 'Gương của L4E 16 — chỉ đổi U thành U\' ở bước thứ 5.',
-      visual: { kind: 'pyraminx-l4e', submode: 'conn-d', badge: '27' },
+      tips: 'Giống L4E 16, chỉ đổi U thành U\' ở bước thứ 5.',
+      visual: { kind: 'tetra-net', faces: ['RRRFffRff', 'llFFFllLl', 'LLLrrDrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-28',
@@ -395,9 +395,9 @@ export const PYRAMINX: PuzzleCatalogItem = {
       level: 'speed',
       group: 'L4E - D-Edge Dính & Đối Xứng',
       algorithm: "L' U L' R' L' R",
-      recognition: 'Gương của L4E 17: Cạnh đáy dính tầng U ở phía trái-trước.',
+      recognition: 'Cạnh đáy ở tầng U phía trước-trái, màu đáy hướng ra mặt Trước. Khe DF đang chứa cạnh sau (Trái-Phải).',
       tips: 'Chỉ 6 bước không dừng cổ tay.',
-      visual: { kind: 'pyraminx-l4e', submode: 'conn-d', badge: '28' },
+      visual: { kind: 'tetra-net', faces: ['LDLRffRff', 'llLRRllFl', 'FFFrrFrrr', 'ddLdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-29',
@@ -405,9 +405,9 @@ export const PYRAMINX: PuzzleCatalogItem = {
       level: 'speed',
       group: 'L4E - D-Edge Dính & Đối Xứng',
       algorithm: "R U R' L' U' L",
-      recognition: 'Gương trái của L4E 15: Mở bằng R U R\' rồi cắm gọn L\' U\' L.',
+      recognition: 'Cạnh đáy ở tầng U phía trước-trái, màu đáy hướng ra mặt Trước. Khe DF đang chứa cạnh Trước-Trái.',
       tips: '(R U R\') + (L\' U\' L) siêu mượt, hai tay luân phiên hoàn hảo.',
-      visual: { kind: 'pyraminx-l4e', submode: 'conn-d', badge: '29' },
+      visual: { kind: 'tetra-net', faces: ['fDfRffFff', 'llFllllFl', 'rrRrrLrrr', 'ddLdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-30',
@@ -415,9 +415,9 @@ export const PYRAMINX: PuzzleCatalogItem = {
       level: 'speed',
       group: 'L4E - D-Edge Dính & Đối Xứng',
       algorithm: "L' U L U' L' U' L",
-      recognition: 'Gương trái của L4E 18: Giải toàn bộ bằng tay Trái <L, U> không cần chạm trục R!',
+      recognition: 'Cạnh đáy ở tầng U phía sau, màu đáy hướng ra mặt Trái. Khe DF đang chứa cạnh Trước-Trái, màu Trái quay ra Trước.',
       tips: 'Thuần 2-gen <L, U> cực nhanh dưới 0.6s.',
-      visual: { kind: 'pyraminx-l4e', submode: 'conn-d', badge: '30' },
+      visual: { kind: 'tetra-net', faces: ['RLRfffLff', 'llDFFllRl', 'LLFrrrrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-31',
@@ -427,7 +427,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R U' R' U L' U' L",
       recognition: 'Gương của L4E 21: Tách bằng R U\' R\', búng U rồi cắm L\' U\' L.',
       tips: '(R U\' R\') + U + (L\' U\' L) dễ thuộc theo nhịp 3-1-3.',
-      visual: { kind: 'pyraminx-l4e', submode: 'conn-d', badge: '31' },
+      visual: { kind: 'tetra-net', faces: ['RFRLffLff', 'llDFFllRl', 'LLFrrFrrr', 'ddRdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-32',
@@ -437,7 +437,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "R U R' U L' U L",
       recognition: 'Gương của L4E 19: Toàn bộ bước U đều xoay thuận chiều kim đồng hồ!',
       tips: '(R U R\') + U + (L\' U L) — chỉ cần nhớ cả 3 nhịp trên đều là U!',
-      visual: { kind: 'pyraminx-l4e', submode: 'conn-d', badge: '32' },
+      visual: { kind: 'tetra-net', faces: ['fDfLffRff', 'llRllllFl', 'rrLrrFrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-33',
@@ -445,9 +445,9 @@ export const PYRAMINX: PuzzleCatalogItem = {
       level: 'speed',
       group: 'L4E - D-Edge Dính & Đối Xứng',
       algorithm: "R' L' R' U' R L R",
-      recognition: 'Cạnh đáy dính tầng U ở sau, cụm cạnh trước-phải đối xứng gương qua mặt đứng.',
+      recognition: 'Cạnh đáy ở tầng U phía trước-phải, màu đáy hướng ra mặt Phải. Khe DF đang chứa cạnh sau (Trái-Phải).',
       tips: 'Cấu trúc đối xứng đẹp mắt [R\' L\' R\', U\'] chỉ 7 bước cực kỳ dễ nhớ!',
-      visual: { kind: 'pyraminx-l4e', submode: 'conn-d', badge: '33' },
+      visual: { kind: 'tetra-net', faces: ['RfRFffLff', 'llFFFllll', 'LLRrrDrrr', 'ddRdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-34',
@@ -457,7 +457,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "L' U L' R' L' R' U' R'",
       recognition: 'Cạnh đáy dính với cụm cạnh lật ở phía trái-trước tầng U.',
       tips: 'Giống L4E 09, chỉ đổi bước thứ 7 từ U sang U\'.',
-      visual: { kind: 'pyraminx-l4e', submode: 'conn-d', badge: '34' },
+      visual: { kind: 'tetra-net', faces: ['fRfRffLff', 'llDllllLl', 'rrFrrFrrr', 'ddFdddddd'] },
     }),
     createCase('pyraminx', {
       id: 'pyra-l4e-35',
@@ -467,7 +467,7 @@ export const PYRAMINX: PuzzleCatalogItem = {
       algorithm: "L' U' L U' L R' L' R",
       recognition: 'Cạnh đáy nằm ở tầng U, tách bằng L\' U\' L U\' rồi dứt điểm bằng Hedgeslammer!',
       tips: 'Dễ thuộc nhất nhóm 8 bước: (L\' U\' L) + U\' + Hedgeslammer (L R\' L\' R)!',
-      visual: { kind: 'pyraminx-l4e', submode: 'conn-d', badge: '35' },
+      visual: { kind: 'tetra-net', faces: ['LLLFffRff', 'llFRRllFl', 'FFRrrDrrr', 'ddLdddddd'] },
     }),
   ],
 };
