@@ -17,7 +17,9 @@ export const SQUARE_1: PuzzleCatalogItem = {
   targetSeconds: 15.0,
   hasParity: true,
   parityNote: 'Có Odd Permutation Parity (50% lượt giải gặp ở EP — hỗ trợ cả Adj, Opp & Oa/Ob Parity)',
-  defaultVisualization: '2D',
+  defaultVisualization: 'auto',
+  cameraLatitude: 30,
+  cameraLongitude: 30,
   shortSummary:
     'Trọn bộ 53 cases Vandenbergh Speed: 14 CS • 6 CO • Full 7 EO • Full 8 CP • 18 EP & Parity chuẩn Sub-15s.',
   description:

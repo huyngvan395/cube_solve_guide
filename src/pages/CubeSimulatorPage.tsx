@@ -9,6 +9,7 @@ import { CubeHeader } from '../components/CubeHeader';
 import { Segmented } from '../components/ui';
 import { invertPuzzleAlg, generatePuzzleScramble } from '../utils/multiPuzzleScrambler';
 import { tokenizeAlgorithm } from '../utils/notationExplainer';
+import { isSquare1Sliceable } from '../utils/square1State';
 import { useCubeSettings } from '../context/CubeSettingsContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { sound } from '../utils/audio';
@@ -33,6 +34,7 @@ const Simulator: FC<{ cube: PuzzleCatalogItem }> = ({ cube }) => {
   const [resetTick, setResetTick] = useState(0);
   const [algInput, setAlgInput] = useState(loadedAlg);
   const [inputError, setInputError] = useState('');
+  const [sliceBlocked, setSliceBlocked] = useState(false);
 
   const viewerRef = useRef<Rubik3DViewerHandle | null>(null);
   const pendingMoveRef = useRef<string | null>(null);
@@ -48,6 +50,7 @@ const Simulator: FC<{ cube: PuzzleCatalogItem }> = ({ cube }) => {
     setSearchParams(new URLSearchParams(), { replace: true });
     setFreeSetup(setup);
     setMoves([]);
+    setSliceBlocked(false);
     setResetTick((t) => t + 1);
     sound.playSplitClick();
   };
@@ -64,11 +67,23 @@ const Simulator: FC<{ cube: PuzzleCatalogItem }> = ({ cube }) => {
       );
       return;
     }
+    if (cube.id === 'square1' && !isSquare1Sliceable(invertPuzzleAlg(cube.id, alg))) {
+      setInputError('Có nhát / cắt ngang một viên góc, khối thật không chém được. Kiểm tra lại các số trước nhát đó.');
+      return;
+    }
     setInputError('');
     setSearchParams({ alg }, { replace: true });
   };
 
   const pressMove = (move: string) => {
+    if (cube.id === 'square1') {
+      const played = loadedAlg
+        ? invertPuzzleAlg(cube.id, loadedAlg)
+        : `${freeSetup} ${moves.join(' ')}`;
+      const blocked = !isSquare1Sliceable(`${played} ${move}`);
+      setSliceBlocked(blocked);
+      if (blocked) return;
+    }
     sound.playSplitClick();
     if (loadedAlg) {
       pendingMoveRef.current = move;
@@ -154,7 +169,10 @@ const Simulator: FC<{ cube: PuzzleCatalogItem }> = ({ cube }) => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => viewerRef.current?.removeLastMove()}
+                  onClick={() => {
+                    setSliceBlocked(false);
+                    viewerRef.current?.removeLastMove();
+                  }}
                   disabled={moves.length === 0}
                   className="btn btn-secondary"
                 >
@@ -169,13 +187,21 @@ const Simulator: FC<{ cube: PuzzleCatalogItem }> = ({ cube }) => {
                   <RotateCcw size={16} /> Khối đã giải
                 </button>
               </div>
+              {sliceBlocked && (
+                <p role="status" className="mt-4 text-[13px] leading-5 text-warn">
+                  Chưa chém được: có viên góc nằm vắt qua đường cắt. Xoay tầng trên hoặc tầng dưới
+                  thêm 1 nấc rồi chém lại.
+                </p>
+              )}
               <p className="mt-4 text-[13px] leading-5 text-muted">
                 {moves.length > 0 ? (
                   <>
                     {moves.length} bước: <span className="alg text-[13px]">{moves.join(' ')}</span>
                   </>
                 ) : (
-                  'Kéo để đổi góc nhìn. Chạm vào khối hoặc dùng bảng nút để xoay.'
+                  cube.id === 'square1'
+                    ? 'Kéo để đổi góc nhìn. Dùng bảng nút để xoay.'
+                    : 'Kéo để đổi góc nhìn. Chạm vào khối hoặc dùng bảng nút để xoay.'
                 )}
               </p>
             </>
@@ -189,7 +215,13 @@ const Simulator: FC<{ cube: PuzzleCatalogItem }> = ({ cube }) => {
               {cube.movePad.map((grp) => (
                 <div key={grp.label}>
                   <h3 className="mb-2 text-[13px] text-muted">{grp.label}</h3>
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-1.5">
+                  <div
+                    className={`grid gap-1.5 ${
+                      cube.id === 'square1'
+                        ? 'grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))]'
+                        : 'grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]'
+                    }`}
+                  >
                     {grp.moves.map((mv) => (
                       <button
                         key={mv}

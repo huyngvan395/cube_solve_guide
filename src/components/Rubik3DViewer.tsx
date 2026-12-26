@@ -1,7 +1,9 @@
 import { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
+import { Alg } from 'cubing/alg';
 import { TwistyPlayer, type PuzzleID, type VisualizationFormat } from 'cubing/twisty';
 import { ErrorBoundary } from './ErrorBoundary';
 import { REDI_CUBE_3D_ID } from '../utils/rediCube3D';
+import { SQUARE1_3D_ID, showSquare1Model } from '../utils/square1Puzzle';
 
 export type SupportedPuzzleId =
   | '2x2x2'
@@ -18,9 +20,25 @@ export type SupportedPuzzleId =
   | 'redi_cube'
   | 'master_tetraminx';
 
-/** The Redi Cube needs our own puzzle definition: the library's has no 3D model. */
+/** Puzzles that need our own definition because the library's has no 3D model. */
+const PUZZLES_WITH_OWN_3D: Partial<Record<SupportedPuzzleId, string>> = {
+  redi_cube: REDI_CUBE_3D_ID,
+  square1: SQUARE1_3D_ID,
+};
 const toPlayerPuzzle = (puzzle: SupportedPuzzleId) =>
-  (puzzle === 'redi_cube' ? REDI_CUBE_3D_ID : puzzle) as PuzzleID;
+  (PUZZLES_WITH_OWN_3D[puzzle] ?? puzzle) as PuzzleID;
+
+/** Adds a Square-1 "(u, d)" pair, which the player only takes as a finished group, and animates it. */
+async function addSquare1Turn(player: TwistyPlayer, turn: string) {
+  const [pair] = Alg.fromString(turn).childAlgNodes();
+  player.experimentalAddAlgLeaf(pair as Parameters<TwistyPlayer['experimentalAddAlgLeaf']>[0]);
+  const indexer = await player.experimentalModel.indexer.get();
+  const start = Math.max(0, indexer.numAnimatedLeaves() - 2);
+  player.timestamp = indexer.indexToMoveStartTimestamp(
+    start as Parameters<typeof indexer.indexToMoveStartTimestamp>[0]
+  );
+  player.play();
+}
 
 export interface Rubik3DViewerProps {
   puzzle?: SupportedPuzzleId;
@@ -80,7 +98,8 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
       experimentalStickering = 'full',
       className = 'w-full h-64',
       hintFacelets = 'none',
-      backView = 'none',
+      // Both layers of a Square-1 matter, so it also shows the puzzle from below and behind
+      backView = puzzle === 'square1' ? 'top-right' : 'none',
       blindMode = false,
       playMode = 'jumpToStart',
       jumpToEndOnAlgChange = false,
@@ -151,6 +170,7 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
 
         container.appendChild(player);
         playerRef.current = player;
+        const stopSquare1 = puzzle === 'square1' ? showSquare1Model(player) : undefined;
 
         // The player owns the playhead, so UI state is derived from its model instead of guessed timers.
         const { playingInfo, currentLeavesSimplified, alg: algProp } = player.experimentalModel;
@@ -170,6 +190,7 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
         currentLeavesSimplified.addFreshListener(handleLeaves);
         algProp.addFreshListener(handleAlg);
         detachListeners = () => {
+          stopSquare1?.();
           playingInfo.removeFreshListener(handlePlaying);
           currentLeavesSimplified.removeFreshListener(handleLeaves);
           algProp.removeFreshListener(handleAlg);
@@ -362,7 +383,13 @@ const Rubik3DViewerInner = forwardRef<Rubik3DViewerHandle, Rubik3DViewerProps>(
         addMove: (move: string) => {
           if (playerRef.current && typeof playerRef.current.experimentalAddMove === 'function') {
             try {
-              playerRef.current.experimentalAddMove(move);
+              if (move.startsWith('(')) {
+                addSquare1Turn(playerRef.current, move).catch((err) =>
+                  console.warn('Move failed:', move, err)
+                );
+              } else {
+                playerRef.current.experimentalAddMove(move);
+              }
             } catch (err) {
               console.warn('Move failed:', move, err);
             }
