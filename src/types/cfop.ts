@@ -96,7 +96,7 @@ export interface SolveRecord {
   timestamp: number;
   totalTime: number; // in seconds
   splits?: SplitTimes;
-  scramble: string;
+  scramble?: string; // missing when the player scrambled freely
   inspectionTime?: number;
   isBlindCross?: boolean;
   notes?: string;

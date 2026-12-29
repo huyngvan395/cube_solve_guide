@@ -292,7 +292,8 @@ export interface MultiPuzzleSolveRecord {
   timestamp: number;
   totalTime: number;
   splits?: number[];
-  scramble: string;
+  /** Missing when the player scrambled freely. */
+  scramble?: string;
 }
 
 const MULTI_SOLVES_KEY = 'multi_rubik_solves_v1';

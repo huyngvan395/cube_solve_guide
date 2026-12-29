@@ -77,7 +77,7 @@ The app has two parallel halves with separate data models, storage and scramble 
 
 - Colours are the Tailwind tokens in `tailwind.config.js` (`page`, `surface`, `raised`, `line`, `ink`, `muted`, `faint`, `accent`, `good`, `warn`, `bad`). `good`/`warn`/`bad` are only for status. The old `slate`/`cyan` classes remain only in `MultiRubikHub`.
 - Component classes (`card`, `btn`, `chip`, `tab`, `field`, `alg`, `digits`) are in `src/index.css`; shared React controls are in `src/components/ui.tsx`.
-- Timers use `useSolveTimer` + `TimerStage` (Space or touch hold); case drills use `useDrill`. Global key handlers must call `ignoresShortcut(e)` first so they do not fire while typing or in a dialog.
+- Timers use `useSolveTimer` + `TimerStage` (Space or touch hold); case drills use `useDrill`. Both solve timers pick between a generated scramble and free scrambling with `TimerScramble` + `useFreeScramble`; a free solve is saved without `scramble` and counts in the same stats. Global key handlers must call `ignoresShortcut(e)` first so they do not fire while typing or in a dialog.
 
 ### Learning progress
 

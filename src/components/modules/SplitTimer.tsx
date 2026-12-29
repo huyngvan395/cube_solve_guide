@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FC } from 'react';
 import { Trash2, X } from 'lucide-react';
 import Rubik3DViewer, { type Rubik3DViewerHandle } from '../Rubik3DViewer';
-import { ScrambleCard } from '../ScrambleCard';
 import { SolveStats } from '../SolveStats';
+import { TimerScramble } from '../TimerScramble';
 import { TimerStage } from '../TimerStage';
 import { EmptyState } from '../ui';
+import { useFreeScramble } from '../../hooks/useFreeScramble';
 import { useSolveTimer } from '../../hooks/useSolveTimer';
 import { generateWcaScramble } from '../../utils/cubeScrambler';
 import { formatOptionalTime, formatTime } from '../../utils/format';
@@ -38,6 +39,7 @@ export const SplitTimer: FC = () => {
   const { bottomColor, getSetupWithBottomColor } = useCubeSettings();
   const [solves, setSolves] = useState(getFullSolves);
   const [scramble, setScramble] = useState(() => generateWcaScramble(21));
+  const [isFree, setIsFree] = useFreeScramble();
   const [splitEnabled, setSplitEnabled] = useState(true);
   const [virtualCube, setVirtualCube] = useState(false);
   const viewerRef = useRef<Rubik3DViewerHandle | null>(null);
@@ -53,10 +55,10 @@ export const SplitTimer: FC = () => {
         splits: splitEnabled
           ? Object.fromEntries(PHASES.map((p, i) => [p.id, splits[i]]))
           : undefined,
-        scramble,
+        scramble: isFree ? undefined : scramble,
       });
       setSolves(getFullSolves());
-      setScramble(generateWcaScramble(21));
+      if (!isFree) setScramble(generateWcaScramble(21));
     },
   });
 
@@ -73,10 +75,17 @@ export const SplitTimer: FC = () => {
   }, [virtualCube]);
 
   const stats = computeStats(solves);
+  // Free mode starts the virtual cube solved, so the player scrambles it with the keyboard.
+  const virtualSetup = isFree ? '' : scramble;
 
   return (
     <div className="space-y-6">
-      <ScrambleCard scramble={scramble} onNew={() => setScramble(generateWcaScramble(21))} />
+      <TimerScramble
+        scramble={scramble}
+        isFree={isFree}
+        onFreeChange={setIsFree}
+        onNew={() => setScramble(generateWcaScramble(21))}
+      />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <TimerStage
@@ -115,8 +124,8 @@ export const SplitTimer: FC = () => {
             <div className="hidden gap-5 lg:grid lg:grid-cols-2">
               <Rubik3DViewer
                 ref={viewerRef}
-                key={`virtual-${scramble}-${bottomColor}`}
-                experimentalSetupAlg={getSetupWithBottomColor(scramble)}
+                key={`virtual-${virtualSetup}-${bottomColor}`}
+                experimentalSetupAlg={getSetupWithBottomColor(virtualSetup)}
                 cameraLatitude={25}
                 cameraLongitude={45}
                 className="h-52 w-full rounded-xl bg-page"
@@ -182,7 +191,8 @@ export const SplitTimer: FC = () => {
         </div>
         {solves.length === 0 ? (
           <EmptyState title="Chưa có lần giải nào">
-            Xáo khối theo scramble ở trên, giữ Space hoặc giữ ngón tay lên đồng hồ để bắt đầu.
+            {isFree ? 'Xáo khối tùy ý' : 'Xáo khối theo scramble ở trên'}, giữ Space hoặc giữ ngón tay
+            lên đồng hồ để bắt đầu.
           </EmptyState>
         ) : (
           <div className="max-h-96 overflow-auto">
@@ -219,7 +229,7 @@ export const SplitTimer: FC = () => {
                       </td>
                     ))}
                     <td className="w-full max-w-0 truncate px-3 py-1.5 text-faint" title={s.scramble}>
-                      {s.scramble}
+                      {s.scramble ?? 'Tự xáo'}
                     </td>
                     <td className="py-1.5 pl-3 pr-3">
                       <button

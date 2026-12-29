@@ -57,6 +57,7 @@
 
 ### 5. Smart Split Timer & Phân Tích Tỷ Lệ Vàng Sub-15
 - **WCA Timer:** Nhấn giữ Spacebar (đỏ trong 0.3s, chuyển xanh khi sẵn sàng, thả ra để chạy).
+- **Tự xáo:** Chuyển từ "Theo scramble" sang "Tự xáo" để xáo khối tùy ý rồi bấm giờ; kết quả vẫn được lưu và tính vào thành tích. Dùng được cho cả 3x3 và các khối khác.
 - **Split Mode:** Bấm Spacebar giữa chừng để chốt lần lượt 4 giai đoạn: `Cross` -> `F2L` -> `OLL` -> `PLL`.
 - **Chẩn đoán điểm nghẽn:** So sánh trực tiếp với tỷ lệ vàng Sub-15 WCA (1.8s - 7.5s - 2.5s - 3.2s) và đưa ra lời khuyên chiến thuật cá nhân hóa.
 - **Virtual Keyboard Cube:** Điều khiển trực tiếp khối 3D bằng bàn phím chuẩn csTimer (`J=U, F=U', I=R, K=R', D=L, E=L', H=F, G=F', S=D, L=D', ;=y, A=y', T=x, Y=x', N=z, B=z'`).

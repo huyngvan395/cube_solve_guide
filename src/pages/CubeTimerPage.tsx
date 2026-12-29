@@ -4,10 +4,11 @@ import { Trash2, X } from 'lucide-react';
 import { getPuzzleById, type PuzzleCatalogItem } from '../data/cubes';
 import Rubik3DViewer from '../components/Rubik3DViewer';
 import { CubeHeader } from '../components/CubeHeader';
-import { ScrambleCard } from '../components/ScrambleCard';
 import { SolveStats } from '../components/SolveStats';
+import { TimerScramble } from '../components/TimerScramble';
 import { TimerStage } from '../components/TimerStage';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useFreeScramble } from '../hooks/useFreeScramble';
 import { useSolveTimer } from '../hooks/useSolveTimer';
 import {
   clearMultiPuzzleSolves,
@@ -33,6 +34,7 @@ export const CubeTimerPage: FC = () => {
 const CubeTimer: FC<{ cube: PuzzleCatalogItem }> = ({ cube }) => {
   const { orientSetup } = useCubeSettings();
   const [scramble, setScramble] = useState(() => generatePuzzleScramble(cube.id));
+  const [isFree, setIsFree] = useFreeScramble();
   const [solves, setSolves] = useState(() => getMultiPuzzleSolves(cube.id));
   const [splitEnabled, setSplitEnabled] = useState(false);
 
@@ -51,10 +53,10 @@ const CubeTimer: FC<{ cube: PuzzleCatalogItem }> = ({ cube }) => {
           timestamp: Date.now(),
           totalTime: total,
           splits: splitEnabled ? splits : undefined,
-          scramble,
+          scramble: isFree ? undefined : scramble,
         })
       );
-      setScramble(generatePuzzleScramble(cube.id));
+      if (!isFree) setScramble(generatePuzzleScramble(cube.id));
     },
   });
 
@@ -64,7 +66,12 @@ const CubeTimer: FC<{ cube: PuzzleCatalogItem }> = ({ cube }) => {
   return (
     <div className="space-y-6">
       <CubeHeader cube={cube} active="timer" />
-      <ScrambleCard scramble={scramble} onNew={() => setScramble(generatePuzzleScramble(cube.id))} />
+      <TimerScramble
+        scramble={scramble}
+        isFree={isFree}
+        onFreeChange={setIsFree}
+        onNew={() => setScramble(generatePuzzleScramble(cube.id))}
+      />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <TimerStage
@@ -91,18 +98,20 @@ const CubeTimer: FC<{ cube: PuzzleCatalogItem }> = ({ cube }) => {
         </TimerStage>
 
         <aside className="space-y-6">
-          <section className="card p-4">
-            <h2 className="text-sm font-semibold">Khối sau khi scramble</h2>
-            <Rubik3DViewer
-              key={`${cube.id}-${setup}`}
-              puzzle={cube.id}
-              visualization={cube.defaultVisualization}
-              experimentalSetupAlg={setup}
-              cameraLatitude={cube.cameraLatitude}
-              cameraLongitude={cube.cameraLongitude}
-              className="mt-2 h-44 w-full"
-            />
-          </section>
+          {!isFree && (
+            <section className="card p-4">
+              <h2 className="text-sm font-semibold">Khối sau khi scramble</h2>
+              <Rubik3DViewer
+                key={`${cube.id}-${setup}`}
+                puzzle={cube.id}
+                visualization={cube.defaultVisualization}
+                experimentalSetupAlg={setup}
+                cameraLatitude={cube.cameraLatitude}
+                cameraLongitude={cube.cameraLongitude}
+                className="mt-2 h-44 w-full"
+              />
+            </section>
+          )}
 
           <section className="card p-5">
             <h2 className="mb-4 text-sm font-semibold">
@@ -125,6 +134,7 @@ const CubeTimer: FC<{ cube: PuzzleCatalogItem }> = ({ cube }) => {
                       >
                         {formatTime(s.totalTime)}
                       </span>
+                      {!s.scramble && <span className="text-xs text-faint">Tự xáo</span>}
                       <button
                         type="button"
                         aria-label={`Xóa lần giải ${formatTime(s.totalTime)}`}
